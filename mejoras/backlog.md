@@ -1,10 +1,6 @@
 # Backlog de mejoras
 
-<!-- Ideas de mejora que no entran en el sprint actual pero que no queremos perder.
-     No es un compromiso, es un repositorio de ideas.
-     Añadir una entrada cada vez que surja una idea durante el desarrollo. -->
-
----
+Ideas que no entran ahora pero que no queremos perder. No es un compromiso.
 
 ## Formato de entrada
 
@@ -12,21 +8,32 @@
 ### [MEJORA-XX] Título de la idea
 **Área:** Frontend / Backend / UX / Infraestructura / Negocio
 **Prioridad estimada:** Alta / Media / Baja
-**Origen:** De dónde salió la idea (conversación, feedback de usuario, etc.)
+**Origen:** De dónde salió la idea
 
 Descripción breve de la mejora y por qué aportaría valor.
 ```
 
 ---
 
-<!-- Ejemplo (borrar cuando haya entradas reales):
-
-### [MEJORA-01] Modo oscuro
-**Área:** Frontend
+### [MEJORA-01] Límite de peticiones en el formulario y en "Comprobar"
+**Área:** Backend
 **Prioridad estimada:** Media
-**Origen:** Petición recurrente durante beta
+**Origen:** Revisión de seguridad del 1 de diciembre
 
-Implementar dark mode usando las variables CSS del design system.
-Ya está parcialmente preparado con las variables de color semánticas.
+`/api/submit` y `/api/metadata` no limitan peticiones por IP. Turnstile frena el spam del
+formulario, pero "Comprobar" no lo usa. Un contador por IP (Vercel KV o una tabla en Supabase)
+cerraría el hueco.
 
--->
+### [MEJORA-02] Archivo después del 24 de diciembre
+**Área:** Frontend
+**Prioridad estimada:** Baja
+**Origen:** PRD (C-02)
+
+Con todas las puertas abiertas, convertir la portada en un recopilatorio con las 24 apps visibles.
+
+### [MEJORA-03] Puertas vistas por el visitante
+**Área:** Frontend
+**Prioridad estimada:** Baja
+**Origen:** PRD (C-01)
+
+Marcar en el navegador qué puertas ha abierto ya cada visitante.

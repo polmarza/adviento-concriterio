@@ -18,4 +18,5 @@ export default defineConfig({
   // La aprobación copia la imagen de la app a Supabase; la captura puede tardar.
   adapter: vercel({ maxDuration: 30 }),
   security: { checkOrigin: true },
+  devToolbar: { enabled: false },
 });

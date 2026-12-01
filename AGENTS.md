@@ -13,11 +13,7 @@ dice "carga `/feature`", en Claude Code se lanza con `/feature`; con otro agente
 Antes de hacer cualquier cosa, comprueba el estado del repositorio:
 
 1. Lee todos los archivos de `docs/`.
-2. **Si existe `.template/`, o si los documentos están vacíos o solo tienen comentarios**, el
-   proyecto no está inicializado. No escribas código ni rellenes nada por tu cuenta: carga
-   **`/init-proyecto`** y síguela. Si había contenido y `.template/` sigue ahí, la inicialización
-   quedó a medias: avisa al usuario y ofrécete a completarla.
-3. Mira `docs/features/`. Si hay alguna ficha en estado **En construcción**, ahí está el trabajo a
+2. Mira `docs/features/`. Si hay alguna ficha en estado **En construcción**, ahí está el trabajo a
    medias: léela antes de proponer nada nuevo.
 
 Si algo no cuadra (falta configuración, los tests no arrancan, hay fichas colgadas),
@@ -27,8 +23,10 @@ Si algo no cuadra (falta configuración, los tests no arrancan, hay fichas colga
 
 ## Documentación
 
-`docs/` tiene ocho archivos, pero **no todos los proyectos necesitan los ocho**; qué documentos
-aplican según el tamaño y en qué orden se rellenan está en **`/documentacion`**.
+Este proyecto usa `prd.md`, `architecture.md`, `design-system.md`, `data-model.md` y `testing.md`.
+Los demás (`business.md`, `roadmap.md`, `user-flows.md`) se borraron a propósito: no hay negocio
+que justificar y los flujos están en el PRD. Qué documentos aplican según el tamaño está en
+**`/documentacion`**.
 
 - `prd.md` y `architecture.md` no se saltan nunca.
 - Un documento que no aplique **se borra**, no se deja vacío: un archivo con solo comentarios es
@@ -38,23 +36,6 @@ aplican según el tamaño y en qué orden se rellenan está en **`/documentacion
   faltan en ese momento, no al final.
 
 `docs/features/` es aparte: no describe el proyecto, sino cada unidad de trabajo acordada.
-
----
-
-## Inicialización del proyecto (una sola vez)
-
-Esta plantilla se distribuye con documentación que habla **de la plantilla**, no del proyecto.
-En cuanto los documentos de `docs/` estén rellenos, conviértela en el repo de *este* proyecto.
-Hazlo por iniciativa propia, sin esperar a que el usuario lo pida.
-
-El proceso entero —rellenar `docs/` y después README, `AGENTS.md`, licencia, `.env.example`, MCPs,
-changelog y borrado de `.template/`— vive en la skill **`/init-proyecto`**. Cárgala y síguela
-entera; no la reconstruyas de memoria.
-
-**Regla general:** después de la inicialización, ningún archivo del repo debe describirse a sí
-mismo como plantilla ni explicar cómo usar la plantilla. Toda la documentación habla del
-producto que se está construyendo. Si más adelante encuentras un resto de la plantilla en
-cualquier archivo, corrígelo en esa misma sesión.
 
 ---
 
@@ -89,81 +70,61 @@ El procedimiento completo —comprobar lo ya configurado, elegir alcance (`user`
 
 ## Descripción del proyecto
 
-<!-- Escribe aquí 3-4 líneas que expliquen qué es este proyecto, qué problema resuelve y para quién.
-     Ejemplo:
-     "Plataforma web para que coleccionistas de vinilos cataloguen y compartan sus colecciones.
-     Usuario objetivo: adultos 25-45 con colecciones físicas que quieren digitalizar su catálogo.
-     Stack principal: Next.js + Supabase + Vercel." -->
+Calendario de adviento de Con Criterio: 24 puertas, del 1 al 24 de diciembre de 2026, y detrás de
+cada una una app hecha por la comunidad. Cada puerta solo se abre en su día (hora de Madrid) y su
+contenido nunca sale del servidor antes. Las apps llegan por el formulario de `/comparte` y se
+aprueban desde un correo. Es también un canal de captación para la newsletter concriterio.blog, y
+el repo es público para que cualquiera monte su propio calendario.
 
-**Nombre:** <!-- nombre-del-proyecto -->
-**Descripción:** <!-- una frase -->
-**Estado actual:** <!-- En desarrollo / Beta / Producción -->
+**Nombre:** adviento-concriterio
+**Descripción:** Calendario de adviento con 24 apps de la comunidad, una por día de diciembre.
+**Estado actual:** Producción (`adviento.concriterio.blog`)
 
 ---
 
 ## Stack tecnológico
 
-<!-- Completa esto con el stack real del proyecto.
-     Ejemplo:
-     - Framework: Next.js 14 (App Router)
-     - Base de datos: Supabase (PostgreSQL + Auth + Storage)
-     - Estilos: Tailwind CSS + shadcn/ui
-     - Despliegue: Vercel
-     - Pagos: Stripe
-     - Email: Resend -->
-
-- Framework: <!-- ... -->
-- Base de datos: <!-- ... -->
-- Estilos: <!-- ... -->
-- Despliegue: <!-- ... -->
-- Otras integraciones: <!-- ... -->
+- Framework: Astro 7 en modo servidor (`output: 'server'`), TypeScript estricto, JS de cliente sin framework
+- Base de datos: Supabase (Postgres con RLS y bucket `uploads`), solo desde el servidor con la clave secreta
+- Estilos: CSS propio con tokens en `src/styles/global.css` (Outfit + Space Mono)
+- Despliegue: Vercel (`@astrojs/vercel`), con cron diario en `vercel.json`
+- Otras integraciones: Resend (correo), Cloudflare Turnstile (antispam), Microlink (capturas)
+- Tests: Vitest (`pnpm test`) y `astro check` (`pnpm check`)
 
 ---
 
 ## Estructura de carpetas
 
-<!-- Documenta aquí la estructura real del proyecto una vez inicializado.
-     Ejemplo:
-     src/
-     ├── app/          → rutas (App Router)
-     ├── components/   → componentes reutilizables
-     ├── lib/          → utilidades, clientes de servicios externos
-     ├── hooks/        → custom hooks
-     └── types/        → tipos TypeScript compartidos
-     
-     docs/             → documentación del proyecto (ver sección anterior)
-     docs/features/    → fichas de las features acordadas, con su tabla de cobertura
-     changelog/        → registro de cambios (ver protocolo más abajo)
-     mejoras/          → ideas futuras no implementadas -->
+```
+src/
+├── pages/            → portada, /comparte, /dia/[n], /revisar, robots.txt, sitemap.xml y /api/*
+├── components/       → Calendar, DayDialog, SubmitForm, SiteFooter, Faq, Layout
+├── scripts/          → JS de cliente (puertas, ficha, formulario, Turnstile)
+├── lib/              → fechas, asignación, firmas, validación, metadatos, correo, SEO y datos (repo/)
+├── styles/           → tokens y estilos globales
+└── site.config.ts    → textos y enlaces de marca (newsletter, autor, crédito)
+data/                 → apps de ejemplo del modo sin base de datos
+supabase/             → configuración y migraciones (se aplican al hacer push a main)
+scripts/og/           → generador de las imágenes para compartir
+tests/unit/           → Vitest
+docs/                 → PRD, arquitectura, diseño, modelo de datos y testing
+changelog/            → registro de cambios
+mejoras/              → ideas futuras
+```
 
 ---
 
 ## Convenciones de código
 
-<!-- Define aquí las reglas de estilo específicas del proyecto.
-     Ejemplo:
-     - TypeScript estricto. No usar `any`.
-     - Componentes en PascalCase, archivos en kebab-case.
-     - Toda función async debe manejar errores explícitamente.
-     - No usar `console.log` en producción.
-     - Comentarios en español. -->
-
 - Gestor de paquetes: pnpm v11. No usar npm ni yarn.
-- Idioma de comentarios y variables: <!-- español / inglés -->
-- Nombrado de componentes: <!-- PascalCase -->
-- Nombrado de archivos: <!-- kebab-case -->
-- <!-- Añade más reglas según el proyecto -->
+- Comentarios y textos de la interfaz en español; identificadores en inglés.
+- Componentes Astro en PascalCase; módulos de `src/lib/` en kebab-case o una palabra.
+- La lógica de fechas, asignación, firmas y validación vive en funciones puras de `src/lib/` con su test.
+- Todo texto que venga de un creador se pinta con `textContent` o escapado; las URLs, solo si son http(s).
 
 ---
 
 ## Qué NO hacer
-
-<!-- Lista de antipatrones específicos de este proyecto.
-     Ejemplo:
-     - No modificar el esquema de Supabase directamente desde el cliente; usar migraciones.
-     - No almacenar tokens en localStorage; usar cookies httpOnly.
-     - No crear componentes nuevos sin consultar docs/design-system.md primero.
-     - No hacer fetch directo a APIs externas desde componentes; usar server actions o route handlers. -->
 
 - No usar `npm` ni `yarn`. Siempre `pnpm` (v11).
 - No escribir claves ni tokens reales en `.mcp.json`: el archivo se commitea. Usa `${VARIABLE}` y
@@ -177,7 +138,10 @@ El procedimiento completo —comprobar lo ya configurado, elegir alcance (`user`
 - No meter procedimientos en este archivo ni crear archivos en `.claude/commands/` (formato
   heredado). Un procedimiento nuevo es una skill en `.claude/skills/<nombre>/SKILL.md`, con una
   `description` que diga qué hace y cuándo usarla: Claude la carga sola cuando toca.
-- <!-- ... -->
+- No mandar al navegador datos de una puerta antes de su día: el contenido solo sale por
+  `/api/days/[n]`, que comprueba la fecha en el servidor.
+- No leer Supabase desde el cliente ni crear políticas RLS públicas.
+- No pedir recursos remotos desde el servidor sin pasar por `guardedFetch` (`src/lib/metadata.ts`).
 
 ---
 
@@ -239,15 +203,14 @@ poner, pregunta — no lo dejes en blanco. El formato y el detalle de qué valid
 
 Cada vez que hagas un cambio importante:
 
-1. **Entrada en `changelog/`**, con `/changelog`. Mientras exista `.template/`, los cambios sobre el
-   andamiaje van a `.template/changelog/`.
+1. **Entrada en `changelog/`**, con `/changelog`.
 2. **Actualiza en la misma sesión la documentación que el cambio deja desfasada:** `docs/` (datos,
-   diseño, arquitectura o MCP, PRD y roadmap si el alcance cambia), la ficha de la feature
+   diseño, arquitectura o MCP, y el PRD si el alcance cambia), la ficha de la feature
    (**Verificada** al cerrarla, y su tabla si el alcance cambia a mitad) y el `README.md` si
    cambia cómo se instala o usa el proyecto.
 3. **`/security-review`** antes de mergear a producción, o cuando el usuario lo pida.
 
-**Los PRs los crea el agente, no el usuario**: así la plantilla llega rellena. Rellena
+**Los PRs los crea el agente, no el usuario**: así la descripción llega rellena. Rellena
 `.github/pull_request_template.md` **entera**; lleva las instrucciones de cada sección. Dos reglas
 que no se negocian:
 
@@ -272,5 +235,8 @@ Si la carpeta `mejoras/` no existe, créala.
 
 ## Notas adicionales
 
-<!-- Cualquier otra instrucción específica del proyecto que no encaje en las secciones anteriores.
-     Ejemplos: credenciales de entorno necesarias, comandos de desarrollo, quirks conocidos del stack. -->
+- `pnpm dev` arranca en http://localhost:4321. Con `CALENDAR_FAKE_TODAY=2026-12-07` en `.env.local`
+  se simula otro día (solo en desarrollo).
+- `/?preview=<PREVIEW_TOKEN>` abre todas las puertas; `/?preview=off` lo quita.
+- Las variables están documentadas en `.env.example`.
+- Las imágenes para compartir se regeneran con `scripts/og/render.sh`.
