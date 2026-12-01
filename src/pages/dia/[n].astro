@@ -7,6 +7,7 @@ import { DOORS, isDoorOpen } from '../../lib/calendar';
 import { currentDoorNow, hasPreview } from '../../lib/clock';
 import { getConfig } from '../../lib/config';
 import { getRepo } from '../../lib/repo';
+import { appLd } from '../../lib/seo';
 
 const config = getConfig();
 const day = Number(Astro.params.n);
@@ -26,7 +27,13 @@ const description = app
 Astro.response.headers.set('Cache-Control', preview ? 'private, no-store' : 'public, max-age=0, s-maxage=60');
 ---
 
-<Layout title={title} description={description} image={app?.screenshot}>
+<Layout
+  title={title}
+  description={description}
+  image={app?.screenshot}
+  imageAlt={app ? `Captura de ${app.name}` : undefined}
+  jsonLd={app ? [appLd(app, `${config.siteUrl}/dia/${day}`)] : []}
+>
   <Calendar
     current={current}
     preview={preview}

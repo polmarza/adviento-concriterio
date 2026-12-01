@@ -3,6 +3,7 @@
 // el contenido de una puerta llega por /api/days/N al abrirla (M-01, M-02).
 import { DOORS, daysUntil, doorState, pad } from '../lib/calendar';
 import DayDialog from './DayDialog.astro';
+import Faq from './Faq.astro';
 import SiteFooter from './SiteFooter.astro';
 
 interface Props {
@@ -106,6 +107,8 @@ const intro =
     </div>
   </section>
 )}
+
+<Faq />
 
 <SiteFooter repoUrl={repoUrl} />
 

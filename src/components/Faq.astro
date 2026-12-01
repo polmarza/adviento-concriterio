@@ -1,0 +1,75 @@
+---
+import { FAQS } from '../lib/seo';
+---
+
+<section class="wrap faq" aria-labelledby="faq-title">
+  <span class="eyebrow">Preguntas frecuentes</span>
+  <h2 id="faq-title">Lo que suele preguntarse</h2>
+  <div class="list">
+    {FAQS.map((f) => (
+      <details>
+        <summary>
+          <span>{f.q}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+  .list {
+    width: 100%;
+    border-top: 1px solid var(--warm-gray);
+  }
+  details {
+    border-bottom: 1px solid var(--warm-gray);
+  }
+  summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 56px;
+    padding: 14px 4px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg {
+    flex-shrink: 0;
+    transition: transform 0.25s var(--ease);
+  }
+  details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  summary:hover {
+    color: var(--violet-deep);
+  }
+  details p {
+    margin: 0;
+    padding: 0 4px 20px;
+    max-width: 760px;
+    color: var(--charcoal);
+    line-height: 1.6;
+  }
+</style>

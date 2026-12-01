@@ -4,12 +4,31 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** Ruta local (/og/home.png) o URL absoluta. Por defecto, la imagen de la portada. */
   image?: string;
+  imageAlt?: string;
+  /** Las imágenes de public/og/ miden 1200×630; las externas, no se sabe. */
+  imageIsDefaultSize?: boolean;
   noindex?: boolean;
+  /** Datos estructurados (schema.org) para esta página. */
+  jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description, image, noindex = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
+const {
+  title,
+  description,
+  image = '/og/home.png',
+  imageAlt = 'Adviento Con Criterio: comparte y descubre apps hechas por gente como tú, una puerta al día del 1 al 24 de diciembre',
+  imageIsDefaultSize = image.startsWith('/og/'),
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+
+const base = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, base).toString();
+const imageUrl = new URL(image, base).toString();
+// "<" escapado para que ningún texto de los datos pueda cerrar el <script>.
+const ld = (data: Record<string, unknown>) => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -19,16 +38,32 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="Pol Marzà" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="Adviento Con Criterio" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={image} />}
-    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {imageIsDefaultSize && <meta property="og:image:width" content="1200" />}
+    {imageIsDefaultSize && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="theme-color" content="#FAF8F5" />
+
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={ld(data)} />)}
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

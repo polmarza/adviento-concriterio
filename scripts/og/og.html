@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Imagen para compartir</title>
+<!-- Plantilla de las imágenes Open Graph (1200×630). Se renderiza con scripts/og/render.sh.
+     ?v=home (portada) · ?v=comparte (formulario) · ?v=icon (icono 180×180) -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Space+Mono:wght@700&display=block" rel="stylesheet">
+<style>
+  :root {
+    --violet: #7764ff; --violet-deep: #5b47e6; --violet-soft: #eeebff; --violet-line: #d6d0ff;
+    --lime: #b8f03e; --ink: #1a1815; --charcoal: #2d2a26; --off-white: #faf8f5; --warm-gray: #e8e4df; --mid-gray: #8a847e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: var(--off-white); color: var(--ink); font-family: 'Outfit', sans-serif; }
+  .card { position: relative; width: 1200px; height: 630px; padding: 0 80px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 44px; overflow: hidden; }
+  .bg { position: absolute; top: -120px; right: -160px; width: 980px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; transform: rotate(-10deg); filter: blur(3px); opacity: .55; }
+  .bg .door { font-size: 54px; border-radius: 22px; padding: 10px 16px; }
+  .veil { position: absolute; inset: 0; background: linear-gradient(90deg, var(--off-white) 0%, var(--off-white) 38%, rgba(250,248,245,.75) 60%, rgba(250,248,245,0) 100%); }
+  .text { position: relative; z-index: 1; }
+  .text { display: flex; flex-direction: column; gap: 26px; }
+  .eyebrow { align-self: flex-start; display: flex; align-items: center; gap: 12px; }
+  .pill { font-family: 'Space Mono', monospace; font-weight: 700; font-size: 20px; letter-spacing: 3px; background: var(--lime); padding: 8px 16px; border-radius: 100px; }
+  h1 { margin: 0; font-size: 104px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.94; white-space: nowrap; }
+  h1 span { color: var(--violet-deep); }
+  p { margin: 0; font-size: 30px; line-height: 1.35; color: var(--charcoal); }
+  .brand { position: relative; z-index: 1; font-size: 28px; }
+  .brand b { font-weight: 800; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .door { aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--warm-gray); background: #fff; display: flex; align-items: flex-end; padding: 6px 9px; font-weight: 800; font-size: 30px; letter-spacing: -0.04em; color: var(--mid-gray); }
+  .door.open { background: var(--violet-soft); border-color: var(--violet-line); color: var(--ink); }
+  .door.today { background: var(--violet-deep); border-color: var(--violet-deep); color: #fff; box-shadow: 0 14px 30px -12px rgba(91,71,230,.6); }
+  .share { display: flex; flex-direction: column; gap: 18px; }
+  .share .big { width: 470px; height: 300px; border-radius: 28px; background: var(--violet-deep); color: #fff; padding: 34px; display: flex; flex-direction: column; justify-content: space-between; }
+  .share .big .tag { align-self: flex-start; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 18px; letter-spacing: 2px; background: var(--lime); color: var(--ink); padding: 6px 12px; border-radius: 100px; }
+  .share .big .num { font-size: 150px; font-weight: 800; letter-spacing: -0.05em; line-height: .8; }
+  .share .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .icon { width: 180px; height: 180px; background: var(--violet-deep); display: flex; align-items: center; justify-content: center; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="card" id="home">
+    <div class="bg" data-doors="1"></div>
+    <div class="veil"></div>
+    <div class="text">
+      <div class="eyebrow"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" fill="#B8F03E" stroke="#1A1815" stroke-width="1.2"/></svg><span class="pill">ADVIENTO 2026</span></div>
+      <h1>24 apps de<br><span>la comunidad</span></h1>
+      <p>Comparte apps hechas por gente como tú<br>y descubre una cada día, del 1 al 24 de diciembre.</p>
+    </div>
+    <div class="brand">adviento.con<b>criterio</b>.blog</div>
+  </div>
+
+  <div class="card" id="comparte" hidden>
+    <div class="bg" data-doors="0"></div>
+    <div class="veil"></div>
+    <div class="text">
+      <div class="eyebrow"><span class="pill">PUERTAS LIBRES</span></div>
+      <h1>Comparte<br><span>tu app</span></h1>
+      <p>Ocupa una de las 24 puertas del calendario<br>y que la descubra la comunidad.</p>
+    </div>
+    <div class="brand">adviento.con<b>criterio</b>.blog</div>
+  </div>
+
+  <div class="icon" id="icon" hidden>
+    <svg width="120" height="120" viewBox="0 0 24 24"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" fill="#B8F03E"/></svg>
+  </div>
+
+  <script>
+    const v = new URLSearchParams(location.search).get('v') || 'home';
+    for (const id of ['home', 'comparte', 'icon']) document.getElementById(id).hidden = id !== v;
+    if (v === 'icon') { document.body.style.width = '180px'; document.body.style.height = '180px'; }
+    for (const bg of document.querySelectorAll('.bg')) {
+      const today = Number(bg.dataset.doors);
+      for (let n = 1; n <= 24; n++) {
+        const d = document.createElement('div');
+        d.className = 'door' + (n === today ? ' today' : '');
+        d.textContent = n;
+        bg.append(d);
+      }
+    }
+  </script>
+</body>
+</html>
