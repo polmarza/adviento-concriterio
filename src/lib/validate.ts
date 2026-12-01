@@ -1,11 +1,25 @@
 import type { SubmissionInput } from './types';
 
+// Orden alfabético, "Otra" al final. Cambiar o añadir no requiere migración:
+// la columna es texto libre y solo se valida al recibir el formulario.
 export const CATEGORIES = [
-  'Productividad',
-  'Creatividad',
   'Aprendizaje',
-  'Juego',
+  'Comunidad y redes',
+  'Creatividad',
+  'Datos y visualización',
+  'Diseño',
+  'Escritura y contenido',
+  'Finanzas',
   'Herramienta para devs',
+  'Hogar y vida diaria',
+  'IA y automatización',
+  'Juego',
+  'Marketing y negocio',
+  'Música y audio',
+  'Portfolio',
+  'Productividad',
+  'Salud y bienestar',
+  'Viajes',
   'Otra',
 ] as const;
 

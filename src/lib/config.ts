@@ -24,7 +24,7 @@ export function getConfig() {
     supabaseUrl,
     supabaseKey,
     resendKey,
-    mailFrom: env('MAIL_FROM') ?? 'Adviento Con Criterio <adviento@adviento.concriterio.blog>',
+    mailFrom: env('MAIL_FROM') ?? 'Adviento Con Criterio <adviento@ad.concriterio.blog>',
     adminEmail,
     reviewSecret,
     previewToken: env('PREVIEW_TOKEN'),

@@ -96,7 +96,8 @@ tests/                           → unit/ (Vitest) y e2e/ (Playwright)
 ## Integraciones externas
 
 - **Supabase:** tabla `submissions` y bucket `uploads`. Solo desde rutas de servidor.
-- **Resend:** `POST /emails` desde `lib/mail.ts`. Remitente en un dominio verificado de concriterio.blog.
+- **Resend:** `POST /emails` desde `lib/mail.ts`. Remitente `adviento@ad.concriterio.blog`: el subdominio
+  `ad.` es solo para correo, porque `adviento.` apunta a la web en Vercel.
 - **Turnstile:** widget con render explícito y acción `submit` en `/comparte`; `siteverify` en
   `api/submit.ts` antes de guardar nada. Exige `success`, la acción `submit` y un `hostname` de
   `TURNSTILE_HOSTNAMES` (producción: `adviento.concriterio.blog`, nunca `localhost`). Falla cerrado
