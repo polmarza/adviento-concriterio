@@ -469,11 +469,9 @@ if (form) {
         shotUrlInput.value = '';
         showShot(null);
         showAvatar(null);
-        const done = document.getElementById('submit-done');
-        if (done) {
-          done.hidden = false;
-          done.focus();
-        }
+        // Página de agradecimiento, con botones para compartir la iniciativa.
+        window.location.assign('/comparte/gracias');
+        return;
       } else if (data.errors) {
         showErrors(data.errors);
       } else {

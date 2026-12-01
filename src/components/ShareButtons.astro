@@ -1,0 +1,108 @@
+---
+// Botones para compartir una URL: copiar enlace y redes (iconos de Simple Icons).
+// LinkedIn no está en Simple Icons por petición de la marca: se dibuja un icono genérico.
+import { siBluesky, siWhatsapp, siX } from 'simple-icons';
+
+interface Props {
+  url: string;
+  text: string;
+}
+const { url, text } = Astro.props;
+const enc = encodeURIComponent;
+
+const networks = [
+  { name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`, path: null },
+  { name: 'X', href: `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`, path: siX.path },
+  { name: 'WhatsApp', href: `https://wa.me/?text=${enc(`${text} ${url}`)}`, path: siWhatsapp.path },
+  { name: 'Bluesky', href: `https://bsky.app/intent/compose?text=${enc(`${text} ${url}`)}`, path: siBluesky.path },
+];
+---
+
+<div class="share-buttons">
+  <button class="share-btn copy" type="button" data-copy-url={url}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+    <span data-copy-label>Copiar enlace</span>
+  </button>
+  {networks.map((n) => (
+    <a class="icon-link" href={n.href} target="_blank" rel="noopener noreferrer" aria-label={`Compartir en ${n.name}`}>
+      {n.path ? (
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={n.path}></path></svg>
+      ) : (
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="currentColor"></rect><text x="12" y="17.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#fff">in</text></svg>
+      )}
+    </a>
+  ))}
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-url]')) {
+    button.addEventListener('click', async () => {
+      const label = button.querySelector<HTMLElement>('[data-copy-label]')!;
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyUrl!);
+        label.textContent = 'Enlace copiado';
+      } catch {
+        label.textContent = button.dataset.copyUrl!;
+      }
+      setTimeout(() => (label.textContent = 'Copiar enlace'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .share-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .share-buttons .copy {
+    margin-right: 10px;
+  }
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 100px;
+    color: var(--ink);
+    transition: background 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .icon-link:hover {
+    background: var(--violet-soft);
+    color: var(--violet-deep);
+    transform: translateY(-1px);
+  }
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 100px;
+    border: 1px solid var(--ink);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .share-btn:hover {
+    background: var(--lime);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .share-btn.copy {
+    background: var(--violet-deep);
+    border-color: var(--violet-deep);
+    color: var(--white);
+  }
+  .share-btn.copy:hover {
+    background: var(--violet-darker);
+    color: var(--white);
+  }
+</style>

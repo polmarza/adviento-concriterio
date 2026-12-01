@@ -1,0 +1,135 @@
+---
+// Página de éxito tras enviar una propuesta: agradecer y animar a compartir la iniciativa.
+import Layout from '../../components/Layout.astro';
+import ShareButtons from '../../components/ShareButtons.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { getConfig } from '../../lib/config';
+
+const config = getConfig();
+const shareUrl = `${config.siteUrl}/`;
+const shareText =
+  'Comparte y descubre apps hechas por gente como tú en el calendario de adviento de Con Criterio: una puerta al día, del 1 al 24 de diciembre.';
+---
+
+<Layout
+  title="¡Gracias por compartir tu app! · Adviento Con Criterio"
+  description="Hemos recibido tu propuesta para el calendario de adviento de Con Criterio."
+  noindex
+>
+  <main class="wrap thanks">
+    <a class="back mono" href="/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+      Volver al calendario
+    </a>
+
+    <section class="hero" aria-labelledby="thanks-title">
+      <span class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+        &nbsp;Propuesta recibida
+      </span>
+      <h1 id="thanks-title" tabindex="-1">¡Gracias por compartir<br />tu app!</h1>
+      <p>Te escribiremos en cuanto la revisemos para decirte qué día se abre su puerta.</p>
+    </section>
+
+    <section class="share" aria-labelledby="share-title">
+      <h2 id="share-title">Comparte la iniciativa</h2>
+      <p>Cuantas más apps, mejor calendario. Pásalo a quien esté construyendo algo.</p>
+      <ShareButtons url={shareUrl} text={shareText} />
+    </section>
+
+    <div class="more">
+      <a class="btn btn-ghost" href="/comparte">Proponer otra app</a>
+      <a class="btn btn-primary" href="/">Ver el calendario</a>
+    </div>
+  </main>
+
+  <SiteFooter repoUrl={config.repoUrl} />
+</Layout>
+
+<script>
+  document.getElementById('thanks-title')?.focus({ preventScroll: true });
+</script>
+
+<style>
+  .thanks {
+    padding-top: 40px;
+    padding-bottom: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .back {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--violet-deep);
+  }
+  .hero {
+    background: var(--lime-soft);
+    border: 1px solid var(--lime-line);
+    border-radius: 28px;
+    padding: 40px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  @media (min-width: 640px) {
+    .hero {
+      padding: 64px 56px;
+    }
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(40px, 7vw, 76px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    outline: none;
+  }
+  .hero p {
+    margin: 0;
+    max-width: 620px;
+    font-size: clamp(18px, 2.4vw, 22px);
+    line-height: 1.45;
+    color: var(--charcoal);
+  }
+  .share {
+    background: var(--white);
+    border: 1px solid var(--warm-gray);
+    border-radius: 22px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .share {
+      padding: 36px 40px;
+    }
+  }
+  .share h2 {
+    margin: 0;
+    font-size: clamp(26px, 3.4vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .share p {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: var(--charcoal);
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

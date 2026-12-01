@@ -146,11 +146,6 @@ const { turnstileSiteKey } = Astro.props;
         <li><span class="mono n">04</span>Te escribimos el día que se abre, para que la compartas.</li>
       </ol>
     </div>
-    <div class="done" id="submit-done" role="status" tabindex="-1" hidden>
-      <span class="mono label">Recibida</span>
-      <p class="big">¡Gracias por proponerla!</p>
-      <p>Te escribiremos en cuanto la revisemos para decirte qué día se abre su puerta.</p>
-    </div>
   </aside>
 </div>
 
@@ -439,8 +434,7 @@ const { turnstileSiteKey } = Astro.props;
     flex-direction: column;
     gap: 20px;
   }
-  .how,
-  .done {
+  .how {
     border-radius: 18px;
     padding: 22px;
     display: flex;
@@ -450,21 +444,6 @@ const { turnstileSiteKey } = Astro.props;
   .how {
     background: var(--white);
     border: 1px solid var(--warm-gray);
-  }
-  .done {
-    background: var(--lime-soft);
-    border: 1px solid var(--lime-line);
-  }
-  .done .label {
-    color: var(--lime-ink);
-  }
-  .done p {
-    margin: 0;
-  }
-  .big {
-    font-size: 22px;
-    font-weight: 800;
-    line-height: 1.15;
   }
   .label {
     font-size: 12px;
