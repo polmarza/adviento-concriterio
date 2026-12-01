@@ -133,3 +133,17 @@ export function validateImage(file: FormDataEntryValue | null): string | null {
   if (file.size > MAX_IMAGE_BYTES) return 'La imagen pesa más de 2 MB.';
   return null;
 }
+
+/**
+ * Tipo real de una imagen según sus primeros bytes. El tipo que declara el navegador
+ * no es fiable: así nadie sube otra cosa disfrazada de imagen.
+ */
+export function sniffImageType(bytes: ArrayBuffer): string | null {
+  const b = new Uint8Array(bytes.slice(0, 12));
+  const ascii = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
+  if (b[0] === 0x89 && ascii(1, 4) === 'PNG') return 'image/png';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (ascii(0, 4) === 'GIF8') return 'image/gif';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp';
+  return null;
+}

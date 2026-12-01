@@ -5,7 +5,7 @@ import { getConfig } from '../../lib/config';
 import { sendReviewEmail } from '../../lib/mail';
 import { getSubmissionRepo, type UploadedFile } from '../../lib/repo';
 import { verifyTurnstile } from '../../lib/turnstile';
-import { validateImage, validateSubmission } from '../../lib/validate';
+import { sniffImageType, validateImage, validateSubmission } from '../../lib/validate';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -13,9 +13,12 @@ const json = (body: unknown, status = 200) =>
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
 
-async function toUpload(entry: FormDataEntryValue | null): Promise<UploadedFile | undefined> {
+/** Lee la imagen y usa su tipo real (por sus bytes). null = no es una imagen válida. */
+async function toUpload(entry: FormDataEntryValue | null): Promise<UploadedFile | undefined | null> {
   if (!entry || typeof entry === 'string' || entry.size === 0) return undefined;
-  return { bytes: await entry.arrayBuffer(), type: entry.type };
+  const bytes = await entry.arrayBuffer();
+  const type = sniffImageType(bytes);
+  return type ? { bytes, type } : null;
 }
 
 // Recibe el formulario "Propón tu app" (M-05) y avisa a Pol por correo (M-06).
@@ -43,6 +46,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const avatarError = validateImage(form.get('avatar'));
   if (screenshotError) errors.screenshot = screenshotError;
   if (avatarError) errors.avatar = avatarError;
+  const screenshot = screenshotError ? undefined : await toUpload(form.get('screenshot'));
+  const avatar = avatarError ? undefined : await toUpload(form.get('avatar'));
+  if (screenshot === null) errors.screenshot = 'Sube una imagen PNG, JPG, WEBP o GIF.';
+  if (avatar === null) errors.avatar = 'Sube una imagen PNG, JPG, WEBP o GIF.';
   if (!data || Object.keys(errors).length > 0) return json({ errors }, 422);
 
   const human = await verifyTurnstile(config, form.get('cf-turnstile-response'), clientAddress);
@@ -50,8 +57,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   try {
     const id = await repo.createSubmission(data, {
-      screenshot: await toUpload(form.get('screenshot')),
-      avatar: await toUpload(form.get('avatar')),
+      screenshot: screenshot ?? undefined,
+      avatar: avatar ?? undefined,
     });
     const submission = await repo.getSubmission(id);
     if (submission) {

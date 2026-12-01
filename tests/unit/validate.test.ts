@@ -51,3 +51,19 @@ describe('safeUrl y validateImage', () => {
     expect(validateImage(new File(['x'], 'a.png', { type: 'image/png' }))).toBeNull();
   });
 });
+
+import { sniffImageType } from '../../src/lib/validate';
+
+describe('sniffImageType', () => {
+  const bytes = (...b: number[]) => new Uint8Array([...b, ...new Array(12).fill(0)]).buffer;
+  it('reconoce PNG, JPEG, GIF y WEBP por sus bytes', () => {
+    expect(sniffImageType(bytes(0x89, 0x50, 0x4e, 0x47))).toBe('image/png');
+    expect(sniffImageType(bytes(0xff, 0xd8, 0xff))).toBe('image/jpeg');
+    expect(sniffImageType(new TextEncoder().encode('GIF89a........').buffer)).toBe('image/gif');
+    expect(sniffImageType(new TextEncoder().encode('RIFF....WEBPVP8 ').buffer)).toBe('image/webp');
+  });
+  it('rechaza HTML o SVG disfrazados de imagen', () => {
+    expect(sniffImageType(new TextEncoder().encode('<html><script>').buffer)).toBeNull();
+    expect(sniffImageType(new TextEncoder().encode('<svg xmlns="ht').buffer)).toBeNull();
+  });
+});

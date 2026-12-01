@@ -4,7 +4,7 @@
 // direcciones internas (SSRF).
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
-import { LIMITS } from './validate';
+import { LIMITS, sniffImageType } from './validate';
 
 export interface PageMetadata {
   name: string | null;
@@ -186,5 +186,9 @@ export async function fetchPublicImage(raw: string, timeoutMs = 8000): Promise<{
   if (!REMOTE_IMAGE_TYPES.includes(type)) throw new Error('not image');
   const bytes = await readBytes(res, MAX_REMOTE_IMAGE_BYTES);
   if (bytes.byteLength > MAX_REMOTE_IMAGE_BYTES) throw new Error('too big');
-  return { bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, type };
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  // El tipo se decide por los bytes, no por lo que diga el servidor remoto.
+  const real = sniffImageType(buffer);
+  if (!real) throw new Error('not image');
+  return { bytes: buffer, type: real };
 }
