@@ -1,0 +1,333 @@
+---
+// Ficha del día (M-03). Se rellena desde el cliente con /api/days/N usando textContent,
+// nunca innerHTML, así que nada de lo que escriba un creador se interpreta como HTML.
+---
+
+<dialog class="ficha" id="day-dialog" aria-labelledby="ficha-title">
+  <div class="ficha-inner">
+    <div class="ficha-top">
+      <span class="ficha-pill mono" data-field="pill">Día 00 · diciembre</span>
+      <div class="ficha-actions">
+        <button class="ficha-share mono" type="button" data-action="share">Compartir este día</button>
+        <button class="ficha-close" type="button" data-action="close" aria-label="Cerrar la ficha">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <p class="ficha-status" data-field="status" role="status" hidden></p>
+
+    <div class="ficha-body" data-field="body">
+      <div class="ficha-side">
+        <dl class="ficha-data">
+          <div data-row="category"><dt class="mono">Categoría</dt><dd data-field="category"></dd></div>
+          <div data-row="madeWith"><dt class="mono">Hecha con</dt><dd data-field="madeWith"></dd></div>
+          <div><dt class="mono">Fecha</dt><dd data-field="date"></dd></div>
+        </dl>
+
+        <div class="ficha-author">
+          <span class="mono label">Quién la ha hecho</span>
+          <div class="author-head">
+            <img class="author-avatar" data-field="avatar" alt="" width="56" height="56" hidden />
+            <span class="author-initials" data-field="initials" aria-hidden="true"></span>
+            <div>
+              <p class="author-name" data-field="authorName"></p>
+              <p class="author-role" data-field="authorRole"></p>
+            </div>
+          </div>
+          <div class="author-links" data-field="links"></div>
+        </div>
+      </div>
+
+      <div class="ficha-app">
+        <span class="eyebrow small">La app del día</span>
+        <h2 id="ficha-title" data-field="name"></h2>
+        <p class="ficha-desc" data-field="description"></p>
+        <div class="ficha-shot">
+          <img data-field="screenshot" alt="" loading="lazy" />
+        </div>
+        <a class="ficha-open" data-field="url" href="#" target="_blank" rel="noopener noreferrer">
+          Abrir la app
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="ficha-try" data-row="tryIt">
+      <span class="eyebrow small">Pruébala haciendo…</span>
+      <p data-field="tryIt"></p>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .ficha {
+    width: min(1040px, calc(100% - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: var(--off-white);
+    color: var(--ink);
+    box-shadow: 0 30px 80px -20px rgba(26, 24, 21, 0.5);
+    overflow: auto;
+  }
+  .ficha::backdrop {
+    background: rgba(26, 24, 21, 0.55);
+  }
+  .ficha[open] {
+    animation: ficha-in 0.35s var(--ease);
+  }
+  @keyframes ficha-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+  .ficha-inner {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .ficha-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .ficha-pill {
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--violet-deep);
+    color: var(--white);
+    padding: 8px 14px;
+    border-radius: 100px;
+  }
+  .ficha-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .ficha-share {
+    min-height: 44px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--warm-gray);
+    padding: 0 16px;
+    border-radius: 100px;
+    cursor: pointer;
+  }
+  .ficha-close {
+    width: 44px;
+    height: 44px;
+    border-radius: 100px;
+    border: 1px solid var(--ink);
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ficha-status {
+    margin: 0;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--white);
+    border: 1px solid var(--warm-gray);
+    font-size: 18px;
+  }
+  .ficha-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  @media (min-width: 820px) {
+    .ficha-inner {
+      padding: 28px;
+    }
+    .ficha-body {
+      grid-template-columns: 320px minmax(0, 1fr);
+      align-items: start;
+    }
+    .ficha-body .ficha-app {
+      order: 2;
+    }
+  }
+  .ficha-app {
+    order: -1;
+    background: var(--violet-deep);
+    color: var(--white);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .eyebrow.small {
+    align-self: flex-start;
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  .ficha-app h2 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  .ficha-desc {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #f1eeff;
+  }
+  .ficha-shot {
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #4a37cf;
+  }
+  .ficha-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .ficha-open {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    background: var(--white);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 0 24px;
+    border-radius: 100px;
+  }
+  .ficha-open:hover {
+    color: var(--ink);
+    background: var(--lime);
+  }
+  .ficha-open:focus-visible {
+    outline-color: var(--lime);
+  }
+  .ficha-side {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .ficha-data {
+    margin: 0;
+    border-top: 1px solid var(--warm-gray);
+  }
+  .ficha-data > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--warm-gray);
+  }
+  .ficha-data dt {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .ficha-data dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+  .ficha-author {
+    background: var(--white);
+    border: 1px solid var(--warm-gray);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .label {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .author-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .author-avatar,
+  .author-initials {
+    width: 56px;
+    height: 56px;
+    border-radius: 100px;
+    flex-shrink: 0;
+    object-fit: cover;
+  }
+  .author-initials {
+    background: var(--violet-soft);
+    color: var(--violet-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+  }
+  .author-initials:empty {
+    display: none;
+  }
+  .author-name {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .author-role {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+  .author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .author-links :global(a) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--warm-gray);
+    padding: 10px 12px;
+    border-radius: 100px;
+  }
+  .author-links :global(a:hover) {
+    border-color: var(--ink);
+  }
+  .ficha-try {
+    background: var(--white);
+    border: 1px solid var(--warm-gray);
+    border-radius: 16px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ficha-try p {
+    margin: 0;
+    font-size: 18px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>

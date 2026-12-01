@@ -1,0 +1,43 @@
+---
+import Calendar from '../components/Calendar.astro';
+import Layout from '../components/Layout.astro';
+import { PREVIEW_COOKIE, currentDoorNow, hasPreview } from '../lib/clock';
+import { getConfig } from '../lib/config';
+import { safeEqual } from '../lib/sign';
+
+const config = getConfig();
+
+// Vista previa (M-08): ?preview=<token> deja una cookie y abre todas las puertas.
+const previewParam = Astro.url.searchParams.get('preview');
+if (previewParam !== null) {
+  if (previewParam === 'off') {
+    Astro.cookies.delete(PREVIEW_COOKIE, { path: '/' });
+  } else if (safeEqual(previewParam, config.previewToken)) {
+    Astro.cookies.set(PREVIEW_COOKIE, previewParam, {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: import.meta.env.PROD,
+      maxAge: 60 * 60 * 24 * 30,
+    });
+  }
+  return Astro.redirect('/', 303);
+}
+
+const preview = hasPreview(config, Astro.cookies);
+// La portada cambia a medianoche: que la CDN no la guarde más de un minuto.
+Astro.response.headers.set('Cache-Control', preview ? 'private, no-store' : 'public, max-age=0, s-maxage=60');
+---
+
+<Layout
+  title="Adviento Con Criterio · 24 apps de la comunidad"
+  description="Un calendario de adviento con 24 apps hechas por la comunidad de Con Criterio. Cada día de diciembre se abre una puerta."
+>
+  <Calendar
+    current={currentDoorNow(config)}
+    preview={preview}
+    canSubmit={config.canSubmit}
+    repoUrl={config.repoUrl}
+    turnstileSiteKey={config.turnstileSiteKey}
+  />
+</Layout>

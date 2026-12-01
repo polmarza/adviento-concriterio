@@ -1,0 +1,458 @@
+[
+  {
+    "day": 1,
+    "name": "App de ejemplo 1",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Productividad",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 2,
+    "name": "App de ejemplo 2",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Creatividad",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 3,
+    "name": "App de ejemplo 3",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Aprendizaje",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 4,
+    "name": "App de ejemplo 4",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Juego",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 5,
+    "name": "App de ejemplo 5",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Herramienta para devs",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 6,
+    "name": "App de ejemplo 6",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Otra",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 7,
+    "name": "App de ejemplo 7",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Productividad",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 8,
+    "name": "App de ejemplo 8",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Creatividad",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 9,
+    "name": "App de ejemplo 9",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Aprendizaje",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 10,
+    "name": "App de ejemplo 10",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Juego",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 11,
+    "name": "App de ejemplo 11",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Herramienta para devs",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 12,
+    "name": "App de ejemplo 12",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Otra",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 13,
+    "name": "App de ejemplo 13",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Productividad",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 14,
+    "name": "App de ejemplo 14",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Creatividad",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 15,
+    "name": "App de ejemplo 15",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Aprendizaje",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 16,
+    "name": "App de ejemplo 16",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Juego",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 17,
+    "name": "App de ejemplo 17",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Herramienta para devs",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 18,
+    "name": "App de ejemplo 18",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Otra",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 19,
+    "name": "App de ejemplo 19",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Productividad",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 20,
+    "name": "App de ejemplo 20",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Creatividad",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 21,
+    "name": "App de ejemplo 21",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Aprendizaje",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 22,
+    "name": "App de ejemplo 22",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Juego",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 23,
+    "name": "App de ejemplo 23",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Herramienta para devs",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  },
+  {
+    "day": 24,
+    "name": "App de ejemplo 24",
+    "url": "https://example.com/",
+    "description": "Sustituye este texto en data/days.example.json por una o dos frases sobre la app: qué hace y para quién es.",
+    "category": "Otra",
+    "madeWith": "Lo que usaste para construirla",
+    "tryIt": "Un reto pequeño para probarla en cinco minutos.",
+    "author": {
+      "name": "Nombre del creador",
+      "role": "A qué se dedica",
+      "links": [
+        {
+          "label": "Web",
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  }
+]

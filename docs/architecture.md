@@ -8,129 +8,149 @@
 
 ## Stack seleccionado
 
-<!-- Lista el stack con justificación breve de cada decisión.
-     Ejemplo:
-     - **Next.js 14 (App Router):** Server Components para reducir bundle, mejor SEO.
-     - **Supabase:** Base de datos + Auth + Storage en un solo servicio, bien integrado con Next.js.
-     - **Tailwind CSS + shadcn/ui:** Velocidad de desarrollo sin sacrificar personalización.
-     - **Vercel:** Despliegue zero-config para Next.js, previews por rama. -->
-
 | Capa | Tecnología | Justificación |
 |------|-----------|---------------|
-| Framework | <!-- --> | <!-- --> |
-| Base de datos | <!-- --> | <!-- --> |
-| Autenticación | <!-- --> | <!-- --> |
-| Estilos | <!-- --> | <!-- --> |
-| Despliegue | <!-- --> | <!-- --> |
+| Framework | Astro 5 + TypeScript, `output: 'server'` | Página casi estática con poco JS (la cuadrícula y el modal son vanilla), y rutas de servidor para el bloqueo por fecha y el formulario sin montar un backend aparte |
+| Base de datos | Supabase (Postgres + Storage) | Guarda propuestas y asignaciones; su editor de tablas hace de panel de administración; Storage para capturas y avatares subidos |
+| Autenticación | Ninguna de usuarios. Enlaces firmados con HMAC para aprobar/descartar y token para la vista previa | No hay cuentas: el único "administrador" actúa desde su correo |
+| Estilos | CSS propio con tokens (`src/styles/tokens.css`) | Pocos componentes, marca muy definida; sin dependencias de estilos |
+| Email | Resend | Correo de aprobación a Pol y aviso al creador |
+| Antispam | Cloudflare Turnstile | Gratis, sin fricción, verificación en servidor |
+| Capturas | Subida opcional; si no, Microlink (`api.microlink.io`) al aprobar | Evita pedir una imagen obligatoria y no revela nada antes de tiempo |
+| Despliegue | Vercel (`@astrojs/vercel`) + subdominio `adviento.concriterio.blog` | Despliegue directo desde GitHub, Vercel Cron para el aviso diario |
+| Tests | Vitest (lógica) + Playwright (flujos en localhost) | Las reglas de fecha y asignación son lógica pura y se prueban sin navegador |
 
 ---
 
 ## Diagrama de componentes
 
-<!-- Diagrama en Mermaid que muestre cómo interactúan los componentes principales.
-     Ejemplo:
-     ```mermaid
-     graph TD
-       Client[Navegador] --> NextJS[Next.js App]
-       NextJS --> Supabase[Supabase API]
-       Supabase --> DB[(PostgreSQL)]
-       Supabase --> Storage[Storage]
-       NextJS --> Resend[Resend API]
-     ```
--->
-
 ```mermaid
 graph TD
-  A[Reemplaza este diagrama con el real]
+  V[Navegador] -->|GET /| Page[Página Astro: 24 puertas, estado sin datos]
+  V -->|GET /api/days/N| Days[API días]
+  V -->|POST /api/submit| Submit[API propuestas]
+  Days --> Clock[Reloj Europe/Madrid + token preview]
+  Days --> Repo[Repositorio de datos]
+  Repo -->|con SUPABASE_*| DB[(Supabase Postgres)]
+  Repo -->|sin variables| JSON[data/days.example.json]
+  Submit --> TS[Turnstile siteverify]
+  Submit --> DB
+  Submit --> Storage[Supabase Storage]
+  Submit --> Resend[Resend: correo a Pol]
+  Pol[Correo de Pol] -->|GET /api/review?id&action&sig| Review[API revisión]
+  Review --> DB
+  Cron[Vercel Cron 23:00 UTC] --> Notify[/api/cron/notify] --> Resend
 ```
+
+**La regla central:** la página `/` solo conoce, para cada puerta, su número y su estado
+(abierta / hoy / cerrada), calculados en el servidor. El contenido de una puerta solo se obtiene
+de `/api/days/N`, que devuelve 403 si el día no ha llegado. Así ni el HTML ni el JS contienen
+apps futuras.
 
 ---
 
 ## Estructura de carpetas
 
-<!-- Documenta la estructura real del proyecto con una línea de descripción por carpeta.
-     Ejemplo:
-     ```
-     src/
-     ├── app/              → Rutas (App Router de Next.js)
-     │   ├── (auth)/       → Rutas protegidas por autenticación
-     │   └── api/          → Route handlers
-     ├── components/
-     │   ├── ui/           → Componentes base (shadcn/ui)
-     │   └── [feature]/    → Componentes específicos de cada feature
-     ├── lib/
-     │   ├── supabase/     → Cliente Supabase y helpers
-     │   └── utils/        → Funciones utilitarias
-     ├── hooks/            → Custom hooks de React
-     └── types/            → Tipos TypeScript compartidos
-     ``` -->
+```
+src/
+├── pages/
+│   ├── index.astro              → Calendario (cabecera, cuadrícula, formulario, footer)
+│   ├── dia/[n].astro            → Enlace compartible por día con metadatos OG (S-02)
+│   └── api/
+│       ├── days/[n].ts          → Ficha de un día, con bloqueo por fecha (M-02)
+│       ├── submit.ts            → Recibe el formulario (M-05)
+│       ├── review.ts            → Aprobar / descartar desde el correo (M-06)
+│       └── cron/notify.ts       → Aviso al creador del día (S-01)
+├── components/                  → Door, DayModal, SubmitForm, Header, Footer (.astro)
+├── scripts/                     → JS de cliente: apertura de puertas, modal, formulario
+├── lib/
+│   ├── calendar.ts              → Fechas en Europe/Madrid, estado de cada puerta (puro, testeado)
+│   ├── assign.ts                → Siguiente puerta libre y respaldo (puro, testeado)
+│   ├── sign.ts                  → Firma HMAC de enlaces
+│   ├── repo/                    → Acceso a datos: supabase.ts y json.ts con la misma interfaz
+│   ├── mail.ts                  → Plantillas y envío con Resend
+│   └── config.ts                → Lectura de variables y detección de modo plantilla
+├── styles/tokens.css            → Tokens del design system
+data/days.example.json           → 24 apps de ejemplo para quien clona el repo (M-07)
+supabase/migrations/             → Esquema SQL
+tests/                           → unit/ (Vitest) y e2e/ (Playwright)
+```
 
 ---
 
 ## Estrategia de autenticación
 
-<!-- Explica cómo funciona la autenticación.
-     Qué proveedor, qué flujo (magic link, OAuth, password), cómo se gestiona la sesión,
-     cómo se protegen las rutas. -->
+- **Visitantes:** sin autenticación.
+- **Aprobación:** el correo a Pol lleva `/api/review?id=<uuid>&action=approve|reject&sig=<hmac>`,
+  con `sig = HMAC-SHA256(REVIEW_SECRET, id + action)`. La ruta comprueba la firma con comparación
+  en tiempo constante y solo actúa si la propuesta sigue `pendiente` (un enlace usado no cambia
+  nada). Al abrir el enlace se muestra una página de confirmación con un botón (POST), para que los
+  escáneres de enlaces de los clientes de correo no aprueben por su cuenta.
+- **Vista previa:** `?preview=<PREVIEW_TOKEN>` guarda una cookie httpOnly; con ella `/api/days/N`
+  ignora la fecha.
+- **Supabase:** solo se usa desde el servidor con la `service_role`; la tabla tiene RLS activado y
+  ninguna política pública, así que la clave anónima no lee nada.
 
 ---
 
 ## Integraciones externas
 
-<!-- Lista de servicios de terceros con descripción de para qué se usan y cómo se integran.
-     Ejemplo:
-     - **Resend:** Envío de emails transaccionales. Se llama desde server actions.
-     - **Stripe:** Pagos. Webhooks procesados en /api/webhooks/stripe. -->
+- **Supabase:** tabla `submissions` y bucket `uploads`. Solo desde rutas de servidor.
+- **Resend:** `POST /emails` desde `lib/mail.ts`. Remitente en un dominio verificado de concriterio.blog.
+- **Turnstile:** widget en el formulario; `siteverify` en `api/submit.ts` antes de guardar nada.
+- **Microlink:** URL de captura generada al aprobar si no se subió imagen.
+- **Vercel Cron:** `vercel.json` llama a `/api/cron/notify` a diario con `CRON_SECRET`.
+
+Variables (todas opcionales; sin `SUPABASE_URL` el proyecto arranca en modo plantilla):
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_EMAIL`,
+`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `REVIEW_SECRET`, `PREVIEW_TOKEN`, `CRON_SECRET`,
+`PUBLIC_SITE_URL`, `CALENDAR_YEAR`, `CALENDAR_TZ` (por defecto `Europe/Madrid`).
 
 ---
 
 ## MCPs del proyecto
 
-<!-- Servidores MCP configurados para trabajar con este proyecto desde el agente de código.
-     Rellenar al configurarlos (ver "Protocolo de MCPs" en AGENTS.md o la skill /mcp-setup).
-
-     Alcances posibles:
-     - user     → global del usuario, no vive en el repo
-     - project  → definido en .mcp.json, commiteado, lo hereda el equipo
-     - local    → solo para ese usuario y solo en este proyecto
-
-     Ejemplo:
-     | Servidor | Alcance | Para qué se usa | Variables necesarias |
-     |----------|---------|-----------------|----------------------|
-     | supabase | project | Consultar esquema y aplicar migraciones sin salir del editor | SUPABASE_ACCESS_TOKEN |
-     | resend   | project | Enviar emails de prueba y revisar entregas | RESEND_API_KEY |
-     | sentry   | user    | Revisar errores de producción | — (OAuth vía /mcp) |
--->
-
 | Servidor | Alcance | Para qué se usa | Variables necesarias |
 |----------|---------|-----------------|----------------------|
-| <!-- --> | <!-- --> | <!-- --> | <!-- --> |
+| supabase | project (`.mcp.json`) | Crear el proyecto, aplicar la migración, revisar y editar propuestas | — (OAuth vía `/mcp`) |
+| resend | project (`.mcp.json`) | Verificar el dominio, crear la API key y enviar correos de prueba | — (OAuth vía `/mcp`) |
+| vercel | user (ya conectado) | Revisar despliegues y logs | — (OAuth) |
 
-<!-- Recordatorio: las claves reales nunca van en .mcp.json. Se referencian como ${VARIABLE}
-     y el valor vive en .env.local o en el entorno del shell. -->
+Supabase y Resend usan sus servidores oficiales alojados (`https://mcp.supabase.com/mcp`,
+`https://mcp.resend.com/mcp`), registrados con `claude mcp add --scope project --transport http`.
+No llevan claves en el repo: cada persona se autentica con OAuth la primera vez.
+Fuentes: supabase.com/docs/guides/getting-started/mcp y resend.com/docs/knowledge-base/mcp-server.
+Cuando exista el proyecto de Supabase, se puede acotar el servidor añadiendo
+`?project_ref=<id>` a la URL.
 
 ---
 
 ## Estrategia de despliegue
 
-<!-- Describe el flujo desde desarrollo hasta producción.
-     Ramas, entornos (local / staging / producción), CI/CD si existe, variables de entorno por entorno.
-
-     Deja escrito también **quién despliega y con qué comando**. El agente no publica por su cuenta
-     (ver "Límites de ejecución" en AGENTS.md): puede dejarlo todo preparado y explicado, pero el
-     botón lo pulsa una persona. Tener el procedimiento documentado aquí es lo que hace que esa
-     separación no cueste tiempo. -->
+- `main` → producción en Vercel (`adviento.concriterio.blog`). Ramas → previews de Vercel.
+- Variables de entorno configuradas en el panel de Vercel; en local, `.env.local`.
+- **Quién despliega:** Pol. El agente deja preparado el proyecto de Vercel, las variables listadas y
+  el registro DNS (`CNAME adviento → cname.vercel-dns.com`); Pol conecta el repo y pulsa desplegar.
+- La migración de Supabase la aplica Pol o el agente con su confirmación expresa.
 
 ---
 
 ## Decisiones técnicas relevantes
 
-<!-- Registro de decisiones arquitectónicas importantes con su razonamiento.
-     Útil para no repetir debates ya resueltos.
-     Formato sugerido:
-     
-     ### [Fecha] — [Título de la decisión]
-     **Contexto:** por qué surgió la decisión
-     **Opciones consideradas:** qué alternativas se evaluaron
-     **Decisión:** qué se eligió
-     **Consecuencias:** qué implica a futuro -->
+### 2026-12-01 — El contenido solo sale por una API con bloqueo por fecha
+**Contexto:** el repo será público y la sorpresa es el producto.
+**Opciones consideradas:** ocultar en cliente; publicar un archivo por día con una GitHub Action;
+API con comprobación en servidor.
+**Decisión:** API en servidor + datos reales fuera del repo (Supabase).
+**Consecuencias:** quien clona necesita un servidor (Vercel o `astro dev`), no un hosting estático puro.
+
+### 2026-12-01 — Asignación a la "siguiente puerta libre"
+**Contexto:** las apps llegan por orden de aprobación y no hay lista previa.
+**Decisión:** al aprobar, se asigna el día más bajo ≥ mañana sin app aprobada. Los días ya abiertos
+no se tocan para no cambiar una puerta que la gente ya ha visto. Pol puede reordenar editando `day`.
+**Consecuencias:** hace falta un índice único en `day` para evitar dos aprobaciones al mismo día.
+
+### 2026-12-01 — Astro en vez de Next.js
+**Contexto:** una página, un modal y cuatro rutas de servidor.
+**Decisión:** Astro, con JS de cliente mínimo.
+**Consecuencias:** sin React; si algún día crece la interactividad, se añade una isla.

@@ -1,0 +1,38 @@
+---
+// Enlace compartible de un día (S-02). Si la puerta está abierta, la vista previa
+// en redes muestra su app; si no, una genérica que no revela nada.
+import Calendar from '../../components/Calendar.astro';
+import Layout from '../../components/Layout.astro';
+import { DOORS, isDoorOpen } from '../../lib/calendar';
+import { currentDoorNow, hasPreview } from '../../lib/clock';
+import { getConfig } from '../../lib/config';
+import { getRepo } from '../../lib/repo';
+
+const config = getConfig();
+const day = Number(Astro.params.n);
+if (!Number.isInteger(day) || day < 1 || day > DOORS) return Astro.redirect('/', 302);
+
+const current = currentDoorNow(config);
+const preview = hasPreview(config, Astro.cookies);
+const app = isDoorOpen(day, current) ? await getRepo().getApp(day) : null;
+
+const title = app
+  ? `Día ${day}: ${app.name} · Adviento Con Criterio`
+  : `Puerta ${day} · Adviento Con Criterio`;
+const description = app
+  ? `${app.description} Una app de ${app.author.name}.`
+  : `La puerta ${day} del calendario de adviento de Con Criterio se abre el ${day} de diciembre.`;
+
+Astro.response.headers.set('Cache-Control', preview ? 'private, no-store' : 'public, max-age=0, s-maxage=60');
+---
+
+<Layout title={title} description={description} image={app?.screenshot}>
+  <Calendar
+    current={current}
+    preview={preview}
+    canSubmit={config.canSubmit}
+    repoUrl={config.repoUrl}
+    turnstileSiteKey={config.turnstileSiteKey}
+    initialDay={day}
+  />
+</Layout>

@@ -1,0 +1,500 @@
+---
+// Portada del calendario. Solo conoce el número y el estado de cada puerta:
+// el contenido de una puerta llega por /api/days/N al abrirla (M-01, M-02).
+import { DOORS, daysUntil, doorState, pad } from '../lib/calendar';
+import DayDialog from './DayDialog.astro';
+import SubmitForm from './SubmitForm.astro';
+
+interface Props {
+  current: number;
+  preview: boolean;
+  canSubmit: boolean;
+  repoUrl: string;
+  turnstileSiteKey?: string;
+  initialDay?: number;
+}
+
+const { current, preview, canSubmit, repoUrl, turnstileSiteKey, initialDay } = Astro.props;
+
+const doors = Array.from({ length: DOORS }, (_, i) => {
+  const n = i + 1;
+  const state = preview && n > current ? 'open' : doorState(n, current);
+  const until = daysUntil(n, current);
+  const tag = state === 'today' ? 'Hoy' : state === 'open' ? 'Abierta' : `En ${until} d`;
+  const aria =
+    state === 'today'
+      ? `Puerta ${n}: se abre hoy`
+      : state === 'open'
+        ? `Puerta ${n}: abierta`
+        : `Puerta ${n}: cerrada hasta el ${n} de diciembre`;
+  return { n, state, until, tag, aria, date: `Dic ${pad(n)}` };
+});
+
+const opened = Math.min(current, DOORS);
+const counter = `${pad(opened)}/${DOORS}`;
+const progress = `${Math.round((opened / DOORS) * 100)}%`;
+const intro =
+  current === 0
+    ? 'La primera puerta se abre el 1 de diciembre.'
+    : current > DOORS
+      ? 'Todas las puertas están abiertas. Gracias por pasar por aquí.'
+      : `Hoy se abre la puerta ${current}. Las anteriores siguen abiertas por si te perdiste alguna.`;
+---
+
+{preview && (
+  <div class="preview-bar mono" role="status">Vista previa: todas las puertas abiertas · <a href="/?preview=off">salir</a></div>
+)}
+
+<header class="wrap hero">
+  <div class="brandline">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" fill="#B8F03E" stroke="#1A1815" stroke-width="1.2"></path></svg>
+    <span class="eyebrow">Adviento 2026</span>
+  </div>
+  <h1>24 apps de <span class="accent">la comunidad</span></h1>
+  <p class="lead">Cada día de diciembre se abre una puerta, y detrás hay una app que ha construido alguien como tú.</p>
+
+  <div class="progress-row">
+    <span class="mono counter" aria-label={`${opened} de ${DOORS} puertas abiertas`}>{counter}</span>
+    <div class="bar" aria-hidden="true"><div style={`width:${progress}`}></div></div>
+    {canSubmit && <a class="mono propose" href="#propon">Propón tu app</a>}
+  </div>
+  <p class="message" id="door-message" aria-live="polite" data-default={intro}>{intro}</p>
+</header>
+
+<main class="wrap">
+  <h2 class="visually-hidden">Puertas</h2>
+  <ol class="doors" id="doors" data-initial-day={initialDay}>
+    {doors.map((d) => (
+      <li>
+        <button
+          class="door"
+          type="button"
+          data-day={d.n}
+          data-state={d.state}
+          data-until={d.until}
+          aria-label={d.aria}
+          aria-haspopup={d.state === 'closed' ? undefined : 'dialog'}
+        >
+          <span class="leaf" aria-hidden="true"></span>
+          <span class="door-top">
+            <span class="mono door-date">{d.date}</span>
+            <span class="mono door-tag">{d.tag}</span>
+          </span>
+          <span class="door-num">{d.n}</span>
+        </button>
+      </li>
+    ))}
+  </ol>
+  <ul class="legend mono" aria-label="Leyenda">
+    <li><span class="sw sw-today"></span>Hoy</li>
+    <li><span class="sw sw-open"></span>Ya abierta</li>
+    <li><span class="sw sw-closed"></span>Cerrada hasta su día</li>
+  </ul>
+</main>
+
+{canSubmit && (
+  <section class="propose-section" id="propon" aria-labelledby="propon-title">
+    <div class="wrap">
+      <div class="propose-head">
+        <span class="eyebrow">Puertas libres</span>
+        <h2 id="propon-title">¿Has hecho una app?<br />Que ocupe una puerta.</h2>
+        <p>Cuéntanos qué es y quién la ha hecho. Si encaja, la publicamos en la siguiente puerta libre y te avisamos el día que se abra. Lo que escribas es lo que se verá en la ficha.</p>
+      </div>
+      <SubmitForm turnstileSiteKey={turnstileSiteKey} />
+    </div>
+  </section>
+)}
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <a class="brand" href="https://concriterio.blog">con<strong>criterio</strong>.blog</a>
+      <span>Idea inspirada en un calendario de adviento para product designers que circuló por LinkedIn.</span>
+    </div>
+    <div class="foot-links">
+      <a class="mono pill-lime" href={repoUrl} target="_blank" rel="noopener noreferrer">Monta tu propio calendario ↗</a>
+      {canSubmit && <a class="mono pill-line" href="#propon">Propón tu app</a>}
+    </div>
+  </div>
+</footer>
+
+<DayDialog />
+
+<script>
+  import '../scripts/calendar';
+</script>
+
+<style>
+  .preview-bar {
+    background: var(--ink);
+    color: var(--lime);
+    text-align: center;
+    font-size: 12px;
+    padding: 10px 16px;
+  }
+  .preview-bar a {
+    color: var(--white);
+  }
+  .hero {
+    padding-top: 56px;
+    padding-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  @media (min-width: 640px) {
+    .hero {
+      padding-top: 80px;
+    }
+  }
+  .brandline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(42px, 8vw, 84px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+  .accent {
+    color: var(--violet-deep);
+  }
+  .lead {
+    margin: 0;
+    max-width: 620px;
+    font-size: clamp(17px, 2.2vw, 20px);
+    line-height: 1.45;
+    color: var(--charcoal);
+  }
+  .progress-row {
+    width: 100%;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--warm-gray);
+    border-bottom: 1px solid var(--warm-gray);
+  }
+  .counter {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--violet-deep);
+    letter-spacing: 0;
+  }
+  .bar {
+    flex: 1;
+    height: 6px;
+    background: var(--warm-gray);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .bar div {
+    height: 100%;
+    background: var(--violet);
+    border-radius: 100px;
+  }
+  .propose {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 10px 14px;
+    border: 1px solid var(--ink);
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .propose:hover {
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .message {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-muted);
+    min-height: 24px;
+  }
+  .doors {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 640px) {
+    .doors {
+      gap: 14px;
+    }
+  }
+  @media (min-width: 900px) {
+    .doors {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .door {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--warm-gray);
+    background: var(--white);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    perspective: 700px;
+    box-shadow: 0 1px 2px rgba(26, 24, 21, 0.05);
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  @media (min-width: 640px) {
+    .door {
+      padding: 14px;
+      border-radius: var(--radius);
+    }
+  }
+  .door:hover {
+    transform: translateY(-3px);
+  }
+  .door-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+  }
+  .door-date {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+  }
+  .door-tag {
+    display: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background: #f3f0ec;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  @media (min-width: 640px) {
+    .door-date {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+    }
+  }
+  /* La etiqueta solo cabe junto a la fecha con puertas grandes. */
+  @media (min-width: 1040px) {
+    .door-tag {
+      display: inline-block;
+    }
+  }
+  .door-num {
+    font-size: clamp(30px, 6vw, 60px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    color: var(--mid-gray);
+  }
+  .door[data-state='open'] {
+    background: var(--violet-soft);
+    border-color: var(--violet-line);
+  }
+  .door[data-state='open'] .door-num {
+    color: var(--ink);
+  }
+  .door[data-state='open'] .door-date,
+  .door[data-state='open'] .door-tag {
+    color: var(--violet-deep);
+  }
+  .door[data-state='open'] .door-tag {
+    background: var(--white);
+  }
+  .door[data-state='today'] {
+    background: var(--violet-deep);
+    border-color: var(--violet-deep);
+    box-shadow: 0 14px 30px -12px rgba(91, 71, 230, 0.6);
+  }
+  .door[data-state='today'] .door-num,
+  .door[data-state='today'] .door-date {
+    color: var(--white);
+  }
+  .door[data-state='today'] .door-tag {
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .door[data-state='closed'] {
+    cursor: not-allowed;
+  }
+  /* La hoja de la puerta: gira sobre la bisagra izquierda al abrirla. */
+  .leaf {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: inherit;
+    border: 1px solid transparent;
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .door.opening .leaf {
+    opacity: 1;
+    background: var(--violet-deep);
+    animation: swing 0.42s var(--ease) forwards;
+  }
+  @keyframes swing {
+    to {
+      transform: rotateY(-105deg);
+      opacity: 0.2;
+    }
+  }
+  .door.shake {
+    animation: shake 0.35s var(--ease);
+  }
+  @keyframes shake {
+    25% {
+      transform: translateX(-3px);
+    }
+    75% {
+      transform: translateX(3px);
+    }
+  }
+  .legend {
+    list-style: none;
+    margin: 22px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sw {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid var(--warm-gray);
+    background: var(--white);
+  }
+  .sw-today {
+    background: var(--violet-deep);
+    border-color: var(--violet-deep);
+  }
+  .sw-open {
+    background: var(--violet-soft);
+    border-color: var(--violet-line);
+  }
+  main {
+    padding-bottom: 72px;
+  }
+  .propose-section {
+    background: var(--violet-soft);
+    padding: 64px 0;
+    scroll-margin-top: 16px;
+  }
+  .propose-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 640px;
+    margin-bottom: 32px;
+  }
+  .propose-head h2 {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .propose-head p {
+    margin: 0;
+    font-size: 18px;
+    color: var(--charcoal);
+  }
+  .site-footer {
+    background: var(--ink);
+    color: var(--off-white);
+    padding: 48px 0;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .foot-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 480px;
+  }
+  .brand {
+    font-size: 26px;
+    color: var(--off-white);
+    text-decoration: none;
+  }
+  .brand:hover {
+    color: var(--lime);
+  }
+  .brand strong {
+    font-weight: 800;
+  }
+  .foot-brand span {
+    font-size: 15px;
+    color: #b5afa8;
+  }
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pill-lime,
+  .pill-line {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 100px;
+  }
+  .pill-lime {
+    color: var(--ink);
+    background: var(--lime);
+  }
+  .pill-lime:hover {
+    color: var(--ink);
+    background: var(--white);
+  }
+  .pill-line {
+    color: var(--off-white);
+    border: 1px solid #6e6862;
+  }
+  .pill-line:hover {
+    color: var(--lime);
+    border-color: var(--lime);
+  }
+  .site-footer :focus-visible {
+    outline-color: var(--lime);
+  }
+</style>

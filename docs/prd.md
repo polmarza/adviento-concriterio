@@ -8,101 +8,117 @@
 
 ## Resumen ejecutivo
 
-<!-- 2-3 párrafos que expliquen el producto a alguien que no lo conoce.
-     Qué es, para quién, por qué existe ahora. -->
+Calendario de adviento de Con Criterio: 24 puertas, del 1 al 24 de diciembre de 2026, y detrás de
+cada una una aplicación hecha por alguien de la comunidad. Cada puerta solo se abre en su día (hora
+de Madrid); al abrirla aparece una ficha con la app, su descripción, una captura, el enlace, quién la
+ha hecho y sus redes.
+
+Las apps no están elegidas de antemano: llegan por un formulario público que se anuncia en el post de
+LinkedIn del 1 de diciembre y en el footer de la web. Pol aprueba cada propuesta desde un correo, sin
+panel de administración, y la app aprobada ocupa la siguiente puerta libre.
+
+El código vive en un repositorio público para que cualquiera pueda clonarlo y montar su propio
+calendario. Se publica en un subdominio de Con Criterio (p. ej. `adviento.concriterio.blog`).
 
 ---
 
 ## Problema que resuelve
 
-<!-- Describir el problema desde la perspectiva del usuario, no desde la solución técnica. -->
+- Mucha gente de la comunidad construye apps (a menudo con IA) y no tiene escaparate donde enseñarlas.
+- Quien sigue a Con Criterio quiere descubrir proyectos reales de otros, no listas genéricas.
+- Montar un calendario así a mano cada año (y que no se cuele lo que viene) es más trabajo del que parece.
 
 ---
 
 ## Usuario objetivo
 
-<!-- Describir quién es el usuario principal.
-     Si hay varios perfiles de usuario, describir cada uno por separado.
-     Incluir persona si se ha definido:
-     - Nombre ficticio
-     - Edad, contexto
-     - Motivación principal
-     - Frustración principal que este producto resuelve -->
+- **Visitante:** sigue a Con Criterio en LinkedIn/Substack. Entra cada día a abrir la puerta nueva y
+  probar la app. Quiere la sorpresa: no debe poder ver puertas futuras.
+- **Creador:** ha hecho una app y quiere que se vea. Rellena el formulario y, cuando le toca, comparte
+  su día en redes.
+- **Pol (administrador):** quiere aprobar o descartar propuestas desde el móvil, en un clic, y
+  corregir cosas sin montar un backoffice.
+- **Quien clona el repo:** quiere su propio calendario con sus datos, sin depender de los servicios de
+  Pol.
 
 ---
 
 ## Funcionalidades core (MoSCoW)
 
-<!-- Priorizar con:
-     - MUST: imprescindible para el MVP
-     - SHOULD: importante pero no bloqueante
-     - COULD: deseable si hay tiempo
-     - WON'T: explícitamente fuera de alcance en esta versión
-
-     Cada funcionalidad lleva dos cosas obligatorias:
-
-     1. UN IDENTIFICADOR ESTABLE — `M-01`, `S-01`, `C-01`. Es el nombre por el que la
-        funcionalidad se cita en el resto del repo: en la ficha de `docs/features/`, en el
-        changelog, en el PR y en el nombre del test. Nunca se reutiliza ni se renumera: si una
-        funcionalidad se cae, su ID se queda vacante.
-
-     2. UN CRITERIO DE ACEPTACIÓN COMPROBABLE — redactado como
-        "Dado [contexto], cuando [acción], entonces [resultado observable]".
-
-     El criterio no es literatura: es lo que después se convierte en aserción del test. Por eso
-     el "entonces" tiene que ser algo que se pueda mirar y decir sí o no (un mensaje visible, una
-     redirección, un registro creado), no un adjetivo. "Entonces la experiencia es fluida" no vale.
-     Añade el caso negativo siempre que el fallo sea previsible: es donde se esconden los bugs.
-
-     Sin criterio de aceptación, "hecho" acaba siendo una opinión, y con agentes de por medio
-     acaba siendo la del agente.
-
-     Ejemplo:
-
-     ### MUST
-     - **[M-01] Registro con email** — Dado un visitante sin cuenta, cuando envía un email válido
-       y una contraseña de 8+ caracteres, entonces recibe email de confirmación y accede al
-       dashboard vacío.
-       *Negativo:* dado un email ya registrado, cuando lo envía, entonces ve un error inline y no
-       se crea ninguna cuenta. -->
-
 ### MUST
-- <!-- **[M-01] Título** — Dado ..., cuando ..., entonces ... -->
+- **[M-01] Cuadrícula de 24 puertas** — Dado cualquier visitante, cuando carga la portada, entonces ve
+  24 puertas numeradas (fecha y número, nunca el nombre de la app) con tres estados visibles: abierta,
+  hoy y cerrada.
+- **[M-02] Bloqueo por fecha en servidor** — Dado el día N aún no llegado en Europe/Madrid, cuando se
+  pide `/api/days/N`, entonces responde 403 sin ningún dato de la app.
+  *Negativo:* el HTML y el JS de la portada no contienen nombres ni URLs de apps de puertas cerradas.
+- **[M-03] Ficha en modal** — Dada una puerta abierta con app asignada, cuando se hace clic, entonces se
+  abre un modal con nombre, descripción, captura, enlace a la app, autor con foto y enlaces sociales,
+  categoría y un "pruébala haciendo…" opcional. Se cierra con el botón, con Esc o clic fuera.
+- **[M-04] Puerta de respaldo** — Dado un día abierto sin app aprobada asignada, cuando se abre su
+  puerta, entonces se muestra la app de respaldo configurada (nunca una ficha vacía).
+- **[M-05] Formulario de propuesta** — Dado un visitante, cuando envía el formulario con los campos
+  obligatorios y el consentimiento marcado, entonces ve una confirmación y la propuesta queda como
+  `pendiente`.
+  *Negativo:* sin consentimiento, sin URL válida o sin pasar la protección antispam, no se guarda nada
+  y se muestra el error junto al campo.
+- **[M-06] Aprobación por correo** — Dada una propuesta nueva, cuando se guarda, entonces llega un
+  correo a Pol con la ficha y dos enlaces firmados (Aprobar / Descartar). Al aprobar, la app se asigna
+  a la siguiente puerta libre y se muestra a qué día ha ido.
+  *Negativo:* un enlace con firma inválida o ya usado no cambia nada.
+- **[M-07] Modo plantilla** — Dado un clon del repo sin variables de entorno, cuando se arranca, entonces
+  el calendario funciona con `data/days.example.json` y el formulario se oculta.
+- **[M-08] Vista previa privada** — Dado `?preview=<token>` correcto, cuando se carga la portada,
+  entonces todas las puertas se pueden abrir, para revisar antes de su fecha.
 
 ### SHOULD
-- <!-- **[S-01] Título** — Dado ..., cuando ..., entonces ... -->
+- **[S-01] Aviso al creador** — Dada una app asignada al día N, cuando llega el día N, entonces su autor
+  recibe un correo "hoy se abre tu puerta" con el enlace para compartir.
+- **[S-02] Enlace compartible por día** — Dado un día abierto, cuando se comparte `/dia/N`, entonces la
+  vista previa de LinkedIn muestra la app de ese día; si está cerrado, una imagen genérica.
+- **[S-03] Cuenta atrás** — Dada una puerta cerrada, cuando se hace clic, entonces se indica cuánto falta
+  para que se abra, sin revelar contenido.
+- **[S-04] Captura automática** — Dada una propuesta sin captura subida, cuando se aprueba, entonces se
+  genera una a partir de la URL de la app.
 
 ### COULD
-- <!-- **[C-01] Título** — Dado ..., cuando ..., entonces ... -->
+- **[C-01] Progreso del visitante** — puertas ya vistas marcadas en su navegador.
+- **[C-02] Archivo** — tras el 24 de diciembre, todas las puertas abiertas como recopilatorio.
 
 ### WON'T (esta versión)
-- <!-- ... -->
-
-<!-- Las WON'T no llevan ID ni criterio: no se van a construir. Si alguna entra más adelante,
-     se le asigna ID nuevo al moverla de sección. -->
+- Panel de administración propio (Supabase hace de panel).
+- Cuentas de usuario, votos o comentarios.
+- Más de una app por día.
+- Varios idiomas.
 
 ---
 
 ## Flujos de usuario principales
 
-<!-- Describir narrativamente los flujos más importantes.
-     No hace falta diagramas aquí (van en architecture.md si se necesitan).
-     Ejemplo:
-     
-     **Flujo de registro:**
-     El usuario llega a la landing, hace clic en "Crear cuenta", introduce email y contraseña,
-     recibe email de confirmación, confirma y accede al dashboard vacío. -->
+**Visitante:** entra desde el post, ve las 24 puertas y la de hoy destacada; abre la de hoy y las
+anteriores, lee la ficha y abre la app en otra pestaña. Las cerradas solo dicen cuánto falta.
+
+**Creador:** pulsa "Propón tu app" (footer o enlace del post), rellena el formulario y recibe la
+confirmación en pantalla. Cuando su puerta se abre, recibe un correo para compartirla.
+
+**Pol:** recibe un correo por propuesta, pulsa Aprobar o Descartar; la página de confirmación le dice
+en qué día ha quedado. Para reordenar o corregir, edita la tabla en Supabase.
 
 ---
 
 ## Requisitos no funcionales
 
-<!-- Rendimiento, accesibilidad, SEO, internacionalización, seguridad, etc.
-     Solo los que sean relevantes para este proyecto. -->
+- Zona horaria de referencia: Europe/Madrid. La puerta N se abre el N de diciembre a las 00:00.
+- Ningún dato de una puerta cerrada sale del servidor (salvo con token de vista previa).
+- Diseño con la marca Con Criterio; usable en móvil (la mayoría llega desde LinkedIn).
+- Accesible: puertas y modal navegables con teclado, foco atrapado en el modal, contraste AA.
+- Datos personales de los creadores: consentimiento explícito; el email nunca se publica.
+- Antispam en el formulario.
 
 ---
 
 ## Fuera de alcance (explícito)
 
-<!-- Lista de cosas que se han discutido y decidido NO incluir.
-     Tenerlas escritas evita reabrir decisiones ya tomadas. -->
+- Copiar el diseño punto de cruz del calendario que sirvió de inspiración: se toma la idea, no el estilo.
+- Moderación automática de contenido: la decide Pol a mano.
+- Pagos o patrocinios.

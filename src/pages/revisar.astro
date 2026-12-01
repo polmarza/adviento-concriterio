@@ -1,0 +1,143 @@
+---
+// Aprobar o descartar una propuesta desde el correo (M-06).
+// GET muestra una confirmación; solo el POST cambia algo. Así el escáner de enlaces
+// del cliente de correo, que abre las URLs con GET, no aprueba nada por su cuenta.
+import Layout from '../components/Layout.astro';
+import { nextFreeDay } from '../lib/assign';
+import { currentDoorNow } from '../lib/clock';
+import { getConfig } from '../lib/config';
+import { getSubmissionRepo } from '../lib/repo';
+import { verifyReview } from '../lib/sign';
+
+const config = getConfig();
+const repo = getSubmissionRepo();
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+let id = Astro.url.searchParams.get('id') ?? '';
+let action = Astro.url.searchParams.get('action') ?? '';
+let sig = Astro.url.searchParams.get('sig') ?? '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  id = String(form.get('id') ?? '');
+  action = String(form.get('action') ?? '');
+  sig = String(form.get('sig') ?? '');
+}
+
+type View =
+  | { kind: 'invalid' }
+  | { kind: 'done'; message: string }
+  | { kind: 'confirm'; appName: string; action: 'approve' | 'reject'; day: number | null }
+  | { kind: 'error'; message: string };
+
+let view: View = { kind: 'invalid' };
+
+if (repo && config.reviewSecret && verifyReview(config.reviewSecret, id, action, sig)) {
+  const submission = await repo.getSubmission(id);
+  if (!submission) {
+    view = { kind: 'invalid' };
+  } else if (submission.status !== 'pending') {
+    const where = submission.day ? ` Está en la puerta ${submission.day}.` : '';
+    view = {
+      kind: 'done',
+      message:
+        submission.status === 'approved'
+          ? `Esta propuesta ya estaba aprobada.${where}`
+          : 'Esta propuesta ya estaba revisada; el enlace no cambia nada.',
+    };
+  } else if (Astro.request.method === 'POST') {
+    try {
+      if (action === 'approve') {
+        const day = await repo.approve(id, currentDoorNow(config));
+        view = day
+          ? { kind: 'done', message: `Aprobada. Se abrirá en la puerta ${day}, el ${day} de diciembre.` }
+          : { kind: 'error', message: 'No quedan puertas libres: la propuesta sigue pendiente.' };
+      } else {
+        await repo.reject(id);
+        view = { kind: 'done', message: 'Descartada. No aparecerá en el calendario.' };
+      }
+    } catch (err) {
+      console.error('[revisar]', err);
+      view = { kind: 'error', message: 'No se ha podido guardar el cambio. Prueba otra vez en un momento.' };
+    }
+  } else {
+    const day = action === 'approve' ? nextFreeDay(await repo.takenDays(), currentDoorNow(config)) : null;
+    view = { kind: 'confirm', appName: submission.appName, action: action as 'approve' | 'reject', day };
+  }
+}
+if (view.kind === 'invalid') Astro.response.status = 404;
+---
+
+<Layout title="Revisar propuesta · Adviento Con Criterio" description="Revisión de propuestas" noindex>
+  <main class="wrap review">
+    <span class="eyebrow">Revisión</span>
+    {view.kind === 'invalid' && (
+      <>
+        <h1>Enlace no válido</h1>
+        <p>El enlace está incompleto, ha caducado o la propuesta ya no existe.</p>
+      </>
+    )}
+    {view.kind === 'confirm' && (
+      <>
+        <h1>
+          {view.action === 'approve'
+            ? view.day
+              ? `¿Aprobar «${view.appName}» para el ${view.day} de diciembre?`
+              : `No quedan puertas libres para «${view.appName}»`
+            : `¿Descartar «${view.appName}»?`}
+        </h1>
+        <p>Este paso evita que el antivirus de tu correo, al revisar los enlaces, apruebe propuestas sin que lo sepas.</p>
+        {(view.action === 'reject' || view.day) && (
+          <form method="post">
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="action" value={action} />
+            <input type="hidden" name="sig" value={sig} />
+            <button class:list={['btn', view.action === 'approve' ? 'btn-primary' : 'btn-ghost']} type="submit">
+              {view.action === 'approve' ? 'Sí, aprobar' : 'Sí, descartar'}
+            </button>
+          </form>
+        )}
+      </>
+    )}
+    {view.kind === 'done' && <p class="result ok" role="status">{view.message}</p>}
+    {view.kind === 'error' && <p class="result ko" role="alert">{view.message}</p>}
+    <p><a href="/">Ir al calendario</a></p>
+  </main>
+</Layout>
+
+<style>
+  .review {
+    max-width: 640px;
+    padding-block: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  p {
+    margin: 0;
+    color: var(--charcoal);
+  }
+  .result {
+    padding: 18px 22px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--ink);
+  }
+  .ok {
+    background: var(--lime-soft);
+    border: 1px solid var(--lime-line);
+  }
+  .ko {
+    background: var(--coral-soft);
+    border: 1px solid var(--coral);
+  }
+</style>

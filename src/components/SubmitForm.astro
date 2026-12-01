@@ -1,0 +1,330 @@
+---
+import { CATEGORIES, LIMITS } from '../lib/validate';
+
+interface Props {
+  turnstileSiteKey?: string;
+}
+const { turnstileSiteKey } = Astro.props;
+---
+
+<div class="submit-grid">
+  <form class="submit-form" id="submit-form" novalidate enctype="multipart/form-data">
+    <span class="mono section">La app</span>
+
+    <div class="field">
+      <label for="appName">Nombre de la app *</label>
+      <input id="appName" name="appName" type="text" required maxlength={LIMITS.appName} placeholder="Cómo se llama" />
+    </div>
+
+    <div class="field">
+      <label for="appUrl">Enlace a la app *</label>
+      <input id="appUrl" name="appUrl" type="url" required placeholder="https://" inputmode="url" />
+    </div>
+
+    <div class="field">
+      <label for="description">Qué hace y para quién *</label>
+      <textarea id="description" name="description" rows="3" required maxlength={LIMITS.description} placeholder="Una o dos frases"></textarea>
+      <span class="count mono" data-count-for="description">0/{LIMITS.description}</span>
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label for="category">Categoría</label>
+        <select id="category" name="category">
+          <option value="">Elige una</option>
+          {CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="madeWith">Hecha con (opcional)</label>
+        <input id="madeWith" name="madeWith" type="text" maxlength={LIMITS.madeWith} placeholder="Claude Code, Astro…" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="tryIt">Pruébala haciendo… (opcional)</label>
+      <input id="tryIt" name="tryIt" type="text" maxlength={LIMITS.tryIt} placeholder="Un reto de cinco minutos para quien la abra" />
+    </div>
+
+    <div class="field">
+      <label for="screenshot">Captura (opcional, máx. 2 MB)</label>
+      <input id="screenshot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+      <span class="hint">Si no subes ninguna, la generamos a partir del enlace.</span>
+    </div>
+
+    <hr />
+    <span class="mono section">Quién la ha hecho</span>
+
+    <div class="two">
+      <div class="field">
+        <label for="authorName">Tu nombre *</label>
+        <input id="authorName" name="authorName" type="text" required maxlength={LIMITS.authorName} autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="authorEmail">Email * <span class="soft">(no se publica)</span></label>
+        <input id="authorEmail" name="authorEmail" type="email" required autocomplete="email" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="authorRole">A qué te dedicas (opcional)</label>
+      <input id="authorRole" name="authorRole" type="text" maxlength={LIMITS.authorRole} placeholder="Diseñadora de producto, profe, dev…" />
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label for="linkedin">LinkedIn</label>
+        <input id="linkedin" name="linkedin" type="url" placeholder="https://linkedin.com/in/…" />
+      </div>
+      <div class="field">
+        <label for="github">GitHub</label>
+        <input id="github" name="github" type="url" placeholder="https://github.com/…" />
+      </div>
+      <div class="field">
+        <label for="x">X / Bluesky</label>
+        <input id="x" name="x" type="url" placeholder="https://…" />
+      </div>
+      <div class="field">
+        <label for="web">Web</label>
+        <input id="web" name="web" type="url" placeholder="https://…" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="avatar">Tu foto (opcional, máx. 2 MB)</label>
+      <input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+    </div>
+
+    <div class="trap" aria-hidden="true">
+      <label for="website">No rellenes este campo</label>
+      <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label class="check">
+        <input name="consent" type="checkbox" required />
+        <span>Acepto que se publiquen en el calendario el nombre de la app, la descripción, la captura, mi nombre, mi foto y mis enlaces. El email solo se usa para avisarme.</span>
+      </label>
+    </div>
+
+    {turnstileSiteKey && <div class="field"><div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-language="es"></div></div>}
+
+    <p class="form-error" data-error-for="form" role="alert" hidden></p>
+    <button class="btn btn-primary" type="submit">Enviar propuesta</button>
+  </form>
+
+  <aside class="submit-aside">
+    <div class="how">
+      <span class="mono label">Cómo funciona</span>
+      <ol>
+        <li><span class="mono n">01</span>Envías la propuesta.</li>
+        <li><span class="mono n">02</span>La revisamos a mano.</li>
+        <li><span class="mono n">03</span>Si encaja, ocupa la siguiente puerta libre.</li>
+        <li><span class="mono n">04</span>Te escribimos el día que se abre, para que la compartas.</li>
+      </ol>
+    </div>
+    <div class="done" id="submit-done" role="status" tabindex="-1" hidden>
+      <span class="mono label">Recibida</span>
+      <p class="big">¡Gracias por proponerla!</p>
+      <p>Te escribiremos en cuanto la revisemos para decirte qué día se abre su puerta.</p>
+    </div>
+  </aside>
+</div>
+
+{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<style>
+  .submit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .submit-grid {
+      grid-template-columns: minmax(0, 1fr) 300px;
+    }
+  }
+  .submit-form {
+    background: var(--white);
+    border: 1px solid var(--warm-gray);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  @media (min-width: 640px) {
+    .submit-form {
+      padding: 32px;
+    }
+  }
+  .section {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--violet-deep);
+  }
+  hr {
+    border: 0;
+    height: 1px;
+    background: var(--warm-gray);
+    margin: 0;
+    width: 100%;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  @media (min-width: 640px) {
+    .two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  label {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .soft,
+  .hint {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  input[type='text'],
+  input[type='url'],
+  input[type='email'],
+  textarea,
+  select {
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    padding: 13px 16px;
+    border: 1px solid var(--field-line);
+    border-radius: 12px;
+    background: var(--off-white);
+    width: 100%;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input[type='file'] {
+    font: inherit;
+    font-size: 14px;
+    padding: 11px 12px;
+    border: 1px dashed var(--field-line);
+    border-radius: 12px;
+    background: var(--off-white);
+  }
+  :global(.submit-form [aria-invalid='true']) {
+    border: 2px solid var(--coral) !important;
+    background: var(--coral-soft) !important;
+  }
+  :global(.field-error) {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--coral-ink);
+  }
+  .count {
+    align-self: flex-end;
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0;
+  }
+  .check {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--charcoal);
+  }
+  .check input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--violet-deep);
+  }
+  .trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .form-error {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--coral-soft);
+    color: var(--coral-ink);
+    font-weight: 600;
+  }
+  .submit-form .btn {
+    align-self: flex-start;
+  }
+  .submit-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .how,
+  .done {
+    border-radius: 18px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .how {
+    background: var(--white);
+    border: 1px solid var(--warm-gray);
+  }
+  .done {
+    background: var(--lime-soft);
+    border: 1px solid var(--lime-line);
+  }
+  .done .label {
+    color: var(--lime-ink);
+  }
+  .done p {
+    margin: 0;
+  }
+  .big {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  li {
+    display: flex;
+    gap: 12px;
+    line-height: 1.4;
+  }
+  .n {
+    font-weight: 700;
+    color: var(--violet-deep);
+    letter-spacing: 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>
