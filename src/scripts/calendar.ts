@@ -133,12 +133,7 @@ async function openDoor(door: HTMLButtonElement) {
 
 function closedDoor(door: HTMLButtonElement) {
   const day = Number(door.dataset.day);
-  const until = Number(door.dataset.until);
-  if (message) {
-    message.textContent = `La puerta ${day} se abre el ${day} de diciembre, dentro de ${until} ${
-      until === 1 ? 'día' : 'días'
-    }.`;
-  }
+  if (message) message.textContent = `La puerta ${day} se abre el ${day} de diciembre.`;
   if (!reduceMotion) {
     door.classList.remove('shake');
     void door.offsetWidth;

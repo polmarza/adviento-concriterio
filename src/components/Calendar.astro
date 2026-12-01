@@ -1,7 +1,7 @@
 ---
 // Portada del calendario. Solo conoce el número y el estado de cada puerta:
 // el contenido de una puerta llega por /api/days/N al abrirla (M-01, M-02).
-import { DOORS, daysUntil, doorState, pad } from '../lib/calendar';
+import { DOORS, doorState, pad } from '../lib/calendar';
 import DayDialog from './DayDialog.astro';
 import Faq from './Faq.astro';
 import SiteFooter from './SiteFooter.astro';
@@ -19,15 +19,15 @@ const { current, preview, canSubmit, repoUrl, initialDay } = Astro.props;
 const doors = Array.from({ length: DOORS }, (_, i) => {
   const n = i + 1;
   const state = preview && n > current ? 'open' : doorState(n, current);
-  const until = daysUntil(n, current);
-  const tag = state === 'today' ? 'Hoy' : state === 'open' ? 'Abierta' : `En ${until} d`;
+  // Las cerradas no llevan etiqueta: la fecha ya dice cuándo se abren.
+  const tag = state === 'today' ? 'Hoy' : state === 'open' ? 'Abierta' : '';
   const aria =
     state === 'today'
       ? `Puerta ${n}: se abre hoy`
       : state === 'open'
         ? `Puerta ${n}: abierta`
         : `Puerta ${n}: cerrada hasta el ${n} de diciembre`;
-  return { n, state, until, tag, aria, date: `Dic ${pad(n)}` };
+  return { n, state, tag, aria, date: `Dic ${pad(n)}` };
 });
 
 const opened = Math.min(current, DOORS);
@@ -71,14 +71,13 @@ const intro =
           type="button"
           data-day={d.n}
           data-state={d.state}
-          data-until={d.until}
           aria-label={d.aria}
           aria-haspopup={d.state === 'closed' ? undefined : 'dialog'}
         >
           <span class="leaf" aria-hidden="true"></span>
           <span class="door-top">
             <span class="mono door-date">{d.date}</span>
-            <span class="mono door-tag">{d.tag}</span>
+            {d.tag && <span class="mono door-tag">{d.tag}</span>}
           </span>
           <span class="door-num">{d.n}</span>
         </button>
@@ -402,7 +401,13 @@ const intro =
     padding-bottom: 72px;
   }
   .share {
-    padding-bottom: 16px;
+    padding-top: 16px;
+    padding-bottom: 56px;
+  }
+  @media (min-width: 640px) {
+    .share {
+      padding-bottom: 80px;
+    }
   }
   .share-card {
     background: var(--violet-soft);
