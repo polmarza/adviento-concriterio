@@ -101,9 +101,10 @@ campo, casilla de consentimiento, Turnstile y botón violeta. Confirmación en `
   tu propio calendario" (repo) y "Comparte este proyecto" (menú nativo de compartir o copiar el
   enlace). A la derecha, desde 900 px, el calendario ladeado y difuminado de la imagen OG.
 - *La newsletter* (fondo `--off-white` con borde `--warm-gray`): foto del autor a la izquierda
-  (encima en móvil), qué es Con Criterio, quién la escribe y botones "Suscríbete" (negro) y "Leer
-  concriterio.blog" (contorno). Textos, enlaces y foto en `src/site.config.ts`.
-- Pie fino con la marca «con**criterio**.blog».
+  (encima en móvil), qué es Con Criterio y botones "Suscríbete" (negro) y "Leer concriterio.blog"
+  (contorno). Textos, enlaces y foto en `src/site.config.ts`.
+- Pie fino con la marca «con**criterio**.blog», «Adviento 2026 · Un proyecto de Pol Marzà» e
+  iconos a su web, LinkedIn y GitHub (`site.author`).
 
 **Página `/comparte`**: "Volver al calendario", titular "Comparte tu app" y el formulario.
 

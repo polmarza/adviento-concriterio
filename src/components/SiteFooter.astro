@@ -1,5 +1,6 @@
 ---
 // Pie común: crédito a la idea original, el repo y la newsletter (canal de captación).
+import { siGithub } from 'simple-icons';
 import { site } from '../site.config';
 
 interface Props {
@@ -7,6 +8,11 @@ interface Props {
 }
 const { repoUrl } = Astro.props;
 const { newsletter, author, inspiration } = site;
+const authorLinks = [
+  { label: 'Web', href: author.web, icon: 'web' },
+  { label: 'LinkedIn', href: author.linkedin, icon: 'linkedin' },
+  { label: 'GitHub', href: author.github, icon: 'github' },
+].filter((l) => l.href);
 ---
 
 <section class="wrap promo" aria-label="Sobre este calendario">
@@ -44,9 +50,6 @@ const { newsletter, author, inspiration } = site;
       <span class="eyebrow">La newsletter</span>
       <h2>{newsletter.name}</h2>
       <p class="pitch">{newsletter.pitch}</p>
-      <p class="by">
-        La escribe {author.linkedin ? <a href={author.linkedin} target="_blank" rel="noopener noreferrer">{author.name}</a> : author.name}.
-      </p>
       <div class="actions">
         <a class="btn btn-ink" href={newsletter.subscribeUrl} target="_blank" rel="noopener">Suscríbete</a>
         <a class="btn btn-ghost" href={newsletter.url} target="_blank" rel="noopener">Leer {newsletter.domain} ↗</a>
@@ -83,7 +86,28 @@ const { newsletter, author, inspiration } = site;
 <footer class="site-footer">
   <div class="wrap foot">
     <a class="brand" href={newsletter.url}>con<strong>criterio</strong>.blog</a>
-    <span>Adviento 2026 · 24 apps de la comunidad</span>
+    <div class="credit">
+      <span>Adviento 2026 · Un proyecto de {author.name}</span>
+      {authorLinks.length > 0 && (
+        <ul class="social" aria-label={`Enlaces de ${author.name}`}>
+          {authorLinks.map((l) => (
+            <li>
+              <a href={l.href} target="_blank" rel="noopener noreferrer" aria-label={`${l.label} de ${author.name}`}>
+                {l.icon === 'github' && (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siGithub.path}></path></svg>
+                )}
+                {l.icon === 'linkedin' && (
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="currentColor"></rect><text x="12" y="17.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#1A1815">in</text></svg>
+                )}
+                {l.icon === 'web' && (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"></path></svg>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   </div>
 </footer>
 
@@ -232,13 +256,6 @@ const { newsletter, author, inspiration } = site;
   .news .pitch {
     color: var(--charcoal);
   }
-  .news .by {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
   .news a:not(.btn) {
     color: var(--violet-deep);
   }
@@ -274,6 +291,33 @@ const { newsletter, author, inspiration } = site;
   }
   .brand strong {
     font-weight: 800;
+  }
+  .credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .social {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 4px;
+  }
+  .social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 100px;
+    color: #b5afa8;
+    transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .social a:hover {
+    color: var(--lime);
+    background: rgba(255, 255, 255, 0.06);
   }
   .site-footer :focus-visible {
     outline-color: var(--lime);
