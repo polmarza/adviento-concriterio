@@ -136,6 +136,23 @@ const { turnstileSiteKey } = Astro.props;
     <button class="btn btn-primary" type="submit">Enviar propuesta</button>
   </form>
 
+  <dialog class="confirm" id="confirm-submit" aria-labelledby="confirm-title">
+    <form method="dialog" class="confirm-inner">
+      <h2 id="confirm-title">¿Enviamos tu propuesta?</h2>
+      <p>Revisa que esté todo bien. Una vez enviada, ya no se puede editar desde aquí.</p>
+      <dl class="confirm-summary">
+        <div><dt>App</dt><dd data-confirm="appName"></dd></div>
+        <div><dt>Enlace</dt><dd data-confirm="appUrl"></dd></div>
+        <div><dt>Autor</dt><dd data-confirm="authorName"></dd></div>
+        <div><dt>Te avisamos en</dt><dd data-confirm="authorEmail"></dd></div>
+      </dl>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" value="cancel" autofocus>Seguir editando</button>
+        <button class="btn btn-primary" value="confirm">Sí, enviar</button>
+      </div>
+    </form>
+  </dialog>
+
   <aside class="submit-aside">
     <div class="how">
       <span class="mono label">Cómo funciona</span>
@@ -152,6 +169,76 @@ const { turnstileSiteKey } = Astro.props;
 {turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
 
 <style>
+  .confirm {
+    width: min(520px, calc(100% - 32px));
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: var(--off-white);
+    color: var(--ink);
+    box-shadow: 0 30px 80px -20px rgba(26, 24, 21, 0.5);
+  }
+  .confirm::backdrop {
+    background: rgba(26, 24, 21, 0.55);
+  }
+  .confirm[open] {
+    animation: confirm-in 0.25s var(--ease);
+  }
+  @keyframes confirm-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  .confirm-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px;
+  }
+  .confirm h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .confirm p {
+    margin: 0;
+    color: var(--charcoal);
+  }
+  .confirm-summary {
+    margin: 4px 0;
+    padding: 16px 18px;
+    border: 1px solid var(--warm-gray);
+    border-radius: 14px;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .confirm-summary div {
+    display: grid;
+    gap: 2px;
+  }
+  .confirm-summary dt {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--charcoal);
+  }
+  .confirm-summary dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
   .submit-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -448,9 +448,28 @@ if (form) {
   });
   urlInput.addEventListener('input', () => setUrlStatus(''));
 
+  // Confirmación antes de enviar: varias personas lo mandaban sin querer (p. ej. con Enter).
+  const confirmDialog = document.getElementById('confirm-submit') as HTMLDialogElement | null;
+  const askConfirm = (): Promise<boolean> => {
+    if (!confirmDialog?.showModal) return Promise.resolve(true);
+    const data = new FormData(form);
+    for (const dd of confirmDialog.querySelectorAll<HTMLElement>('[data-confirm]')) {
+      const value = String(data.get(dd.dataset.confirm!) ?? '').trim();
+      dd.textContent = value || '—';
+    }
+    confirmDialog.returnValue = '';
+    confirmDialog.showModal();
+    return new Promise((resolve) => {
+      confirmDialog.addEventListener('close', () => resolve(confirmDialog.returnValue === 'confirm'), {
+        once: true,
+      });
+    });
+  };
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearErrors();
+    if (!(await askConfirm())) return;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     button.disabled = true;
     button.textContent = 'Enviando…';
