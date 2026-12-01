@@ -1,4 +1,5 @@
 import type { Config } from './config';
+import { site } from '../site.config';
 import { signReview } from './sign';
 import type { Submission } from './types';
 
@@ -61,14 +62,48 @@ export async function sendReviewEmail(config: Config, s: Submission, nextDay: nu
   await send(config, config.adminEmail!, `Nueva propuesta: ${s.appName}`, html);
 }
 
-/** Aviso al creador el día que se abre su puerta (S-01). */
-export async function sendDayOpenEmail(config: Config, s: Submission) {
+/** Aviso al creador el día que se abre su puerta (S-01), con una invitación a difundir el calendario. */
+export function dayOpenEmail(config: Config, s: Submission): { subject: string; html: string } {
+  const e = escapeHtml;
   const url = `${config.siteUrl}/dia/${s.day}`;
+  const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  // Captura de la ficha con el botón de compartir resaltado (public/email/).
+  const guideImage = `${config.siteUrl}/email/compartir-ficha.png`;
+  const { author } = site;
+  const authorLink = author.linkedin
+    ? `<a href="${e(author.linkedin)}" style="color:#5B47E6;font-weight:700">${e(author.name)}</a>`
+    : `<strong>${e(author.name)}</strong>`;
+  const p = (text: string, extra = '') =>
+    `<p style="margin:0 0 14px;font-size:16px;line-height:1.55${extra}">${text}</p>`;
+
   const html = wrap(`
-<p style="margin:0 0 8px;font-size:12px;letter-spacing:1.5px;color:#5B47E6;font-weight:700">HOY SE ABRE TU PUERTA</p>
-<p style="margin:0 0 12px;font-size:26px;font-weight:800;line-height:1.15">${escapeHtml(s.appName)} está en la puerta ${s.day}</p>
-<p style="margin:0 0 20px;font-size:16px;line-height:1.5">Hola ${escapeHtml(s.authorName)}: desde hoy tu app está en el calendario de adviento de Con Criterio. Si la compartes, este enlace abre directamente tu ficha:</p>
-<p style="margin:0 0 20px">${button(url, 'Ver mi puerta', true)}</p>
-<p style="margin:0;font-size:14px;color:#6E6862">${escapeHtml(url)}</p>`);
-  await send(config, s.authorEmail, `Hoy se abre tu puerta: ${s.appName}`, html);
+<p style="margin:0 0 8px;font-size:12px;letter-spacing:1.5px;color:#5B47E6;font-weight:700">HOY SE COMPARTE TU PRODUCTO</p>
+<p style="margin:0 0 12px;font-size:26px;font-weight:800;line-height:1.15">${e(s.appName)} está detrás de la puerta ${s.day}</p>
+${p(`Hola ${e(s.authorName)}: desde hoy tu app está en el calendario de adviento de Con Criterio. Este enlace lleva directamente a su ficha:`)}
+<p style="margin:0 0 8px">${button(url, 'Ver la ficha', true)}</p>
+<p style="margin:0 0 28px;font-size:14px;color:#6E6862">${e(url)}</p>
+
+<div style="background:#F3F0FF;border-radius:14px;padding:22px">
+  <p style="margin:0 0 10px;font-size:20px;font-weight:800;line-height:1.2">Cómo hacer que la vea más gente</p>
+  ${p('El calendario es un proyecto de la comunidad: no hay presupuesto ni anuncios detrás, y las visitas llegan de lo que compartimos entre todos.')}
+  ${p(`Por eso te animamos a publicar hoy en LinkedIn sobre el calendario: cuenta que es una iniciativa de ${authorLink} en la que, del 1 al 24 de diciembre, se comparten 24 apps de la comunidad, y que hoy le toca a la tuya. Enlaza tu ficha para que quien entre la vea directamente.`)}
+  ${p('Etiquétame en la publicación: me llegará el aviso y la compartiré en mi red. Así tu app llega a tu red y a la mía el mismo día.')}
+  <p style="margin:6px 0 0">${button(shareUrl, 'Publicar en LinkedIn', true)}</p>
+</div>
+
+<p style="margin:28px 0 10px;font-size:20px;font-weight:800;line-height:1.2">Cómo compartir tu ficha</p>
+<img src="${e(guideImage)}" width="504" alt="Ficha de ejemplo del calendario: arriba a la derecha, el botón «Compartir este día», señalado con una flecha" style="display:block;width:100%;max-width:504px;height:auto;border:1px solid #E8E4DF;border-radius:12px;margin:0 0 16px" />
+<ol style="margin:0 0 4px;padding-left:22px;font-size:16px;line-height:1.55">
+  <li style="margin:0 0 8px">Abre tu ficha: <a href="${e(url)}" style="color:#5B47E6;font-weight:700">${e(url)}</a></li>
+  <li style="margin:0 0 8px">Arriba a la derecha, pulsa <strong>«Compartir este día»</strong>. En el móvil se abre el menú para compartir; en el ordenador, se copia el enlace.</li>
+  <li style="margin:0">Pega el enlace en tu publicación de LinkedIn y etiquétame.</li>
+</ol>
+
+<p style="margin:24px 0 0;font-size:16px;line-height:1.55">¡Gracias por formar parte!</p>`);
+  return { subject: `Hoy se comparte tu producto: ${s.appName}`, html };
+}
+
+export async function sendDayOpenEmail(config: Config, s: Submission) {
+  const { subject, html } = dayOpenEmail(config, s);
+  await send(config, s.authorEmail, subject, html);
 }
