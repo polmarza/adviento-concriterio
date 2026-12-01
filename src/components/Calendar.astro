@@ -56,7 +56,7 @@ const intro =
   <div class="progress-row">
     <span class="mono counter" aria-label={`${opened} de ${DOORS} puertas abiertas`}>{counter}</span>
     <div class="bar" aria-hidden="true"><div style={`width:${progress}`}></div></div>
-    {canSubmit && <a class="mono propose" href="#propon">Propón tu app</a>}
+    {canSubmit && <a class="mono propose" href="#propon">Comparte tu app</a>}
   </div>
   <p class="message" id="door-message" aria-live="polite" data-default={intro}>{intro}</p>
 </header>
@@ -97,8 +97,8 @@ const intro =
     <div class="wrap">
       <div class="propose-head">
         <span class="eyebrow">Puertas libres</span>
-        <h2 id="propon-title">¿Has hecho una app?<br />Que ocupe una puerta.</h2>
-        <p>Cuéntanos qué es y quién la ha hecho. Si encaja, la publicamos en la siguiente puerta libre y te avisamos el día que se abra. Lo que escribas es lo que se verá en la ficha.</p>
+        <h2 id="propon-title">Comparte tu app</h2>
+        <p>Pega el enlace, revisa lo que rellenamos y dinos quién la ha hecho. Si encaja, la publicamos en la siguiente puerta libre y te avisamos el día que se abra.</p>
       </div>
       <SubmitForm turnstileSiteKey={turnstileSiteKey} />
     </div>
@@ -113,7 +113,7 @@ const intro =
     </div>
     <div class="foot-links">
       <a class="mono pill-lime" href={repoUrl} target="_blank" rel="noopener noreferrer">Monta tu propio calendario ↗</a>
-      {canSubmit && <a class="mono pill-line" href="#propon">Propón tu app</a>}
+      {canSubmit && <a class="mono pill-line" href="#propon">Comparte tu app</a>}
     </div>
   </div>
 </footer>

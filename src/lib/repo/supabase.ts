@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { nextFreeDay, pickBackup } from '../assign';
+import { fetchPublicImage } from '../metadata';
 import type { Config } from '../config';
 import type { DayApp, SocialLink, Submission } from '../types';
 import { safeUrl } from '../validate';
@@ -40,6 +41,10 @@ export function autoScreenshot(appUrl: string): string {
     screenshot: 'true',
     meta: 'false',
     embed: 'screenshot.url',
+    'screenshot.type': 'jpeg',
+    'viewport.width': '1280',
+    'viewport.height': '720',
+    'viewport.deviceScaleFactor': '1',
   });
   return `https://api.microlink.io/?${params}`;
 }
@@ -111,6 +116,24 @@ async function upload(db: SupabaseClient, folder: string, file: UploadedFile): P
   return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
+/**
+ * Guarda una copia de la imagen de la app en nuestro bucket: así no depende de que la
+ * og:image siga existiendo ni del servicio de capturas. Si falla, se queda como estaba.
+ */
+export async function persistScreenshot(db: SupabaseClient, config: Config, id: string): Promise<void> {
+  const { data } = await db.from(TABLE).select('app_url,screenshot_url').eq('id', id).maybeSingle();
+  if (!data) return;
+  const current = data.screenshot_url as string | null;
+  if (current && config.supabaseUrl && current.startsWith(`${config.supabaseUrl}/storage/`)) return;
+  try {
+    const image = await fetchPublicImage(current ?? autoScreenshot(data.app_url as string), 20000);
+    const url = await upload(db, 'screenshots', image);
+    await db.from(TABLE).update({ screenshot_url: url }).eq('id', id);
+  } catch (err) {
+    console.warn('[screenshot] no se pudo guardar la imagen', id, err);
+  }
+}
+
 export function supabaseRepo(config: Config): SubmissionRepo {
   const db = createClient(config.supabaseUrl!, config.supabaseKey!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -150,7 +173,9 @@ export function supabaseRepo(config: Config): SubmissionRepo {
     },
 
     async createSubmission(input, files) {
-      const screenshotUrl = files.screenshot ? await upload(db, 'screenshots', files.screenshot) : null;
+      const screenshotUrl = files.screenshot
+        ? await upload(db, 'screenshots', files.screenshot)
+        : input.screenshotUrl;
       const avatarUrl = files.avatar ? await upload(db, 'avatars', files.avatar) : null;
       const { data, error } = await db
         .from(TABLE)
@@ -201,6 +226,7 @@ export function supabaseRepo(config: Config): SubmissionRepo {
           throw error;
         }
         if (!data || data.length === 0) throw new Error('La propuesta ya no está pendiente.');
+        await persistScreenshot(db, config, id);
         return day;
       }
       throw new Error('No se pudo asignar un día; inténtalo de nuevo.');

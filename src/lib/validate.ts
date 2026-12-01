@@ -57,6 +57,7 @@ export function validateSubmission(form: FormData): {
   const category = text(form, 'category');
   const madeWith = text(form, 'madeWith');
   const tryIt = text(form, 'tryIt');
+  const screenshotUrl = text(form, 'screenshotUrl');
   const authorName = text(form, 'authorName');
   const authorEmail = text(form, 'authorEmail');
   const authorRole = text(form, 'authorRole');
@@ -95,6 +96,9 @@ export function validateSubmission(form: FormData): {
     if (value && !isHttpUrl(value)) errors[key] = 'Pon el enlace completo, empezando por https://';
   }
 
+  if (screenshotUrl && (!isHttpUrl(screenshotUrl) || screenshotUrl.length > 2048))
+    errors.screenshot = 'No hemos podido usar esa imagen. Sube una desde tu ordenador.';
+
   if (form.get('consent') !== 'on')
     errors.consent = 'Necesitamos tu permiso para publicar estos datos.';
 
@@ -109,6 +113,7 @@ export function validateSubmission(form: FormData): {
       category: orNull(category),
       madeWith: orNull(madeWith),
       tryIt: orNull(tryIt),
+      screenshotUrl: orNull(screenshotUrl),
       authorName,
       authorEmail,
       authorRole: orNull(authorRole),

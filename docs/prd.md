@@ -81,6 +81,12 @@ calendario. Se publica en un subdominio de Con Criterio (p. ej. `adviento.concri
 - **[S-04] Captura automática** — Dada una propuesta sin captura subida, cuando se aprueba, entonces se
   genera una a partir de la URL de la app.
 
+- **[S-05] Rellenar desde el enlace** — Dado el formulario, cuando el creador pega el enlace de su
+  app y pulsa "Comprobar", entonces el nombre y la descripción se rellenan con los metadatos de la
+  web y se pueden editar.
+  *Negativo:* si la web no responde, no es HTML o apunta a una dirección interna, se avisa de que hay
+  que rellenarlos a mano y no se sobrescribe nada que el creador haya escrito.
+
 ### COULD
 - **[C-01] Progreso del visitante** — puertas ya vistas marcadas en su navegador.
 - **[C-02] Archivo** — tras el 24 de diciembre, todas las puertas abiertas como recopilatorio.

@@ -29,6 +29,8 @@ export interface SubmissionInput {
   category: string | null;
   madeWith: string | null;
   tryIt: string | null;
+  /** Imagen externa (og:image) si no se sube una propia. */
+  screenshotUrl: string | null;
   authorName: string;
   authorEmail: string;
   authorRole: string | null;
@@ -42,6 +44,5 @@ export interface Submission extends SubmissionInput {
   id: string;
   status: 'pending' | 'approved' | 'rejected' | 'backup';
   day: number | null;
-  screenshotUrl: string | null;
   avatarUrl: string | null;
 }

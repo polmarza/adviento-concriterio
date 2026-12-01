@@ -15,6 +15,7 @@ for (const file of ['.env.local', '.env']) {
 export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || undefined,
   output: 'server',
-  adapter: vercel(),
+  // La aprobación copia la imagen de la app a Supabase; la captura puede tardar.
+  adapter: vercel({ maxDuration: 30 }),
   security: { checkOrigin: true },
 });

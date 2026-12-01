@@ -228,9 +228,202 @@ function showErrors(errors: Record<string, string>) {
 if (form) {
   const description = form.querySelector<HTMLTextAreaElement>('#description');
   const counter = form.querySelector<HTMLElement>('[data-count-for="description"]');
-  description?.addEventListener('input', () => {
-    if (counter) counter.textContent = `${description.value.length}/${description.maxLength}`;
+  const updateCounter = () => {
+    if (counter && description) counter.textContent = `${description.value.length}/${description.maxLength}`;
+  };
+  description?.addEventListener('input', updateCounter);
+
+  // Enlace primero: "Comprobar" lee el nombre y la descripción de la web (S-05).
+  const urlInput = form.querySelector<HTMLInputElement>('#appUrl')!;
+  const nameInput = form.querySelector<HTMLInputElement>('#appName')!;
+  const checkButton = form.querySelector<HTMLButtonElement>('#check-url');
+  const urlStatus = form.querySelector<HTMLElement>('#url-status')!;
+  const autofilled = { name: '', description: '' };
+
+  const setUrlStatus = (text: string, tone?: 'ok' | 'ko') => {
+    urlStatus.textContent = text;
+    if (tone) urlStatus.dataset.tone = tone;
+    else delete urlStatus.dataset.tone;
+  };
+  // Solo sustituye lo que está vacío o lo que rellenamos nosotros antes.
+  const fillIfUntouched = (input: HTMLInputElement | HTMLTextAreaElement, value: string, key: 'name' | 'description') => {
+    if (!value) return false;
+    if (input.value.trim() !== '' && input.value !== autofilled[key]) return false;
+    input.value = value;
+    autofilled[key] = value;
+    return true;
+  };
+
+  const checkUrl = async () => {
+    const url = urlInput.value.trim();
+    if (!/^https?:\/\/\S+\.\S+/i.test(url)) {
+      setUrlStatus('Pon el enlace completo, empezando por https://', 'ko');
+      urlInput.focus();
+      return;
+    }
+    if (checkButton) {
+      checkButton.disabled = true;
+      checkButton.textContent = 'Comprobando…';
+    }
+    setUrlStatus('Leyendo la página…');
+    try {
+      const res = await fetch('/api/metadata', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        name?: string;
+        description?: string;
+        image?: string;
+      };
+      if (res.ok) {
+        const filled: string[] = [];
+        if (fillIfUntouched(nameInput, data.name ?? '', 'name')) filled.push('el nombre');
+        if (description && fillIfUntouched(description, data.description ?? '', 'description'))
+          filled.push('la descripción');
+        if (useRemoteImage(data.image)) filled.push('la imagen');
+        updateCounter();
+        const list = filled.length > 1 ? `${filled.slice(0, -1).join(', ')} y ${filled.at(-1)}` : filled[0];
+        setUrlStatus(
+          list ? `✓ Enlace correcto. Hemos rellenado ${list}: cámbialo si quieres.` : '✓ Enlace correcto.',
+          'ok',
+        );
+      } else if (res.status === 422) {
+        setUrlStatus('Pon el enlace completo, empezando por https://', 'ko');
+      } else {
+        setUrlStatus('No hemos podido leer la página. Rellena el nombre y la descripción a mano.', 'ko');
+      }
+    } catch {
+      setUrlStatus('Sin conexión. Rellena el nombre y la descripción a mano.', 'ko');
+    } finally {
+      if (checkButton) {
+        checkButton.disabled = false;
+        checkButton.textContent = 'Comprobar';
+      }
+    }
+  };
+
+  // ─── Imágenes: og:image o subida con recorte automático ──────────────────
+  const shotInput = form.querySelector<HTMLInputElement>('#screenshot')!;
+  const shotUrlInput = form.querySelector<HTMLInputElement>('#screenshotUrl')!;
+  const shotPreview = form.querySelector<HTMLImageElement>('#shot-preview')!;
+  const shotEmpty = form.querySelector<HTMLElement>('#shot-empty')!;
+  const shotClear = form.querySelector<HTMLButtonElement>('#shot-clear')!;
+  const avatarInput = form.querySelector<HTMLInputElement>('#avatar')!;
+  const avatarPreview = form.querySelector<HTMLImageElement>('#avatar-preview')!;
+  const avatarEmpty = form.querySelector<HTMLElement>('#avatar-empty')!;
+  const avatarClear = form.querySelector<HTMLButtonElement>('#avatar-clear')!;
+  let shotObjectUrl = '';
+  let avatarObjectUrl = '';
+
+  const showShot = (src: string | null) => {
+    shotPreview.hidden = !src;
+    shotEmpty.hidden = !!src;
+    shotClear.hidden = !src;
+    if (src) shotPreview.src = src;
+    else shotPreview.removeAttribute('src');
+  };
+  const showAvatar = (src: string | null) => {
+    avatarPreview.hidden = !src;
+    avatarEmpty.hidden = !!src;
+    avatarClear.hidden = !src;
+    if (src) avatarPreview.src = src;
+    else avatarPreview.removeAttribute('src');
+  };
+
+  /** Recorta la imagen al centro con la proporción pedida y la reduce. */
+  const cropImage = async (file: File, width: number, height: number): Promise<File> => {
+    const bitmap = await createImageBitmap(file);
+    const target = width / height;
+    let sw = bitmap.width;
+    let sh = bitmap.height;
+    if (sw / sh > target) sw = Math.round(sh * target);
+    else sh = Math.round(sw / target);
+    const sx = Math.round((bitmap.width - sw) / 2);
+    const sy = Math.round((bitmap.height - sh) / 2);
+    const scale = Math.min(1, width / sw);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(sw * scale);
+    canvas.height = Math.round(sh * scale);
+    canvas.getContext('2d')!.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+  };
+
+  const replaceFile = (input: HTMLInputElement, file: File) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+  };
+
+  const handleUpload = async (
+    input: HTMLInputElement,
+    size: [number, number],
+    show: (src: string | null) => void,
+    previous: string,
+  ): Promise<string> => {
+    const file = input.files?.[0];
+    if (!file) return previous;
+    if (!file.type.startsWith('image/')) {
+      input.value = '';
+      return previous;
+    }
+    let result = file;
+    try {
+      result = await cropImage(file, size[0], size[1]);
+      replaceFile(input, result);
+    } catch {
+      // Si el navegador no puede recortarla, se sube tal cual.
+    }
+    if (previous) URL.revokeObjectURL(previous);
+    const url = URL.createObjectURL(result);
+    show(url);
+    return url;
+  };
+
+  shotInput.addEventListener('change', async () => {
+    shotUrlInput.value = '';
+    shotObjectUrl = await handleUpload(shotInput, [1600, 900], showShot, shotObjectUrl);
   });
+  shotClear.addEventListener('click', () => {
+    shotInput.value = '';
+    shotUrlInput.value = '';
+    showShot(null);
+  });
+  avatarInput.addEventListener('change', async () => {
+    avatarObjectUrl = await handleUpload(avatarInput, [400, 400], showAvatar, avatarObjectUrl);
+  });
+  avatarClear.addEventListener('click', () => {
+    avatarInput.value = '';
+    showAvatar(null);
+  });
+
+  /** Usa la og:image si el creador no ha subido una propia. */
+  const useRemoteImage = (url: string | undefined) => {
+    if (!url || shotInput.files?.length) return false;
+    shotUrlInput.value = url;
+    showShot(url);
+    return true;
+  };
+  shotPreview.addEventListener('error', () => {
+    // La og:image no carga: mejor sin imagen que con una rota.
+    if (shotUrlInput.value) {
+      shotUrlInput.value = '';
+      showShot(null);
+    }
+  });
+
+  checkButton?.addEventListener('click', () => void checkUrl());
+  urlInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      void checkUrl();
+    }
+  });
+  urlInput.addEventListener('input', () => setUrlStatus(''));
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -247,7 +440,12 @@ if (form) {
       };
       if (res.ok && data.ok) {
         form.reset();
-        if (counter) counter.textContent = `0/${description?.maxLength ?? 240}`;
+        updateCounter();
+        setUrlStatus('');
+        autofilled.name = autofilled.description = '';
+        shotUrlInput.value = '';
+        showShot(null);
+        showAvatar(null);
         const done = document.getElementById('submit-done');
         if (done) {
           done.hidden = false;

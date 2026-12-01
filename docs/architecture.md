@@ -98,7 +98,17 @@ tests/                           → unit/ (Vitest) y e2e/ (Playwright)
 - **Supabase:** tabla `submissions` y bucket `uploads`. Solo desde rutas de servidor.
 - **Resend:** `POST /emails` desde `lib/mail.ts`. Remitente en un dominio verificado de concriterio.blog.
 - **Turnstile:** widget en el formulario; `siteverify` en `api/submit.ts` antes de guardar nada.
-- **Microlink:** URL de captura generada al aprobar si no se subió imagen.
+- **Imagen de la app:** el formulario usa la `og:image` de la web (detectada al comprobar el
+  enlace) o una subida por el creador, recortada en el navegador a 16:9 (1600×900, JPEG). Al
+  aprobar, el servidor copia la imagen al bucket `uploads` para no depender de la web original;
+  si no hay ninguna, copia una captura de Microlink (`api.microlink.io`, 1280×720). Si la copia
+  falla, la ficha usa la URL original o la captura de Microlink en directo.
+- **Avatar:** recortado en el navegador a cuadrado de 400×400.
+- **Metadatos del enlace (`/api/metadata`):** el servidor descarga la web de la app para leer
+  `og:site_name`/`<title>` y `og:description`. Salvaguardas contra SSRF: solo http(s) en puertos
+  80/443, resuelve el DNS y rechaza IPs privadas o reservadas en cada redirección (máx. 3),
+  6 s de tiempo máximo, 512 KB y solo `text/html`. Queda un resquicio teórico de *DNS rebinding*
+  entre la comprobación y la petición; aceptable aquí porque solo se devuelven dos textos.
 - **Vercel Cron:** `vercel.json` llama a `/api/cron/notify` a diario con `CRON_SECRET`.
 
 Variables (todas opcionales; sin `SUPABASE_URL` el proyecto arranca en modo plantilla):
