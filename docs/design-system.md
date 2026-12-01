@@ -75,8 +75,8 @@ Textos en español natural, tuteando: "Abre la puerta de hoy", "Propón tu app".
 línea y contador `07/24` en Space Mono con una barra de progreso fina en violeta.
 
 **Puerta** (`<button>`), tres estados, siempre con etiqueta visible:
-- *Cerrada:* fondo blanco, borde `--warm-gray`, número en `--mid-gray`, icono de candado y
-  `ABRE EN 3 D` en Space Mono.
+- *Cerrada:* fondo blanco, borde `--warm-gray`, número en `--mid-gray` y sin etiqueta: la fecha
+  ya dice cuándo se abre.
 - *Hoy:* fondo `--violet`, número blanco, etiqueta lima `HOY`. Sombra y ligera elevación.
 - *Abierta:* fondo `--violet-soft`, número `--ink`, etiqueta `ABIERTA`.
 Arriba a la izquierda, siempre la fecha (`DIC 07`). Nunca el nombre de la app.
@@ -94,12 +94,15 @@ Al abrir, la hoja gira sobre su bisagra izquierda (`rotateY`) antes de mostrar l
 **Formulario** "Propón tu app": tarjeta blanca, campos con etiqueta encima, error en coral bajo el
 campo, casilla de consentimiento, Turnstile y botón violeta. Confirmación en `--lime-soft`.
 
-**Bajo el calendario**, tres bloques:
+**Bajo el calendario**, en este orden y cada uno a todo el ancho:
 - *Comparte tu app* (violeta suave): titular, una frase y botón a `/comparte`.
-- *De dónde sale* (tarjeta blanca): crédito a Product Design Advent de Marta Cano, botones "Monta tu
-  propio calendario" (repo) y "Suscríbete a concriterio.blog".
-- *La newsletter* (oscura, `--ink`): qué es Con Criterio, quién la escribe y botones "Suscríbete"
-  (lima) y "Leer concriterio.blog". Textos y enlaces en `src/site.config.ts`.
+- Preguntas frecuentes.
+- *De dónde sale* (tarjeta blanca): crédito a Product Design Advent de Marta Cano y botones "Monta
+  tu propio calendario" (repo) y "Comparte este proyecto" (menú nativo de compartir o copiar el
+  enlace). A la derecha, desde 900 px, el calendario ladeado y difuminado de la imagen OG.
+- *La newsletter* (fondo `--violet-deep`): qué es Con Criterio, quién la escribe y botones
+  "Suscríbete" (lima) y "Leer concriterio.blog" (contorno blanco). Textos y enlaces en
+  `src/site.config.ts`.
 - Pie fino con la marca «con**criterio**.blog».
 
 **Página `/comparte`**: "Volver al calendario", titular "Comparte tu app" y el formulario.

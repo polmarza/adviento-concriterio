@@ -11,16 +11,28 @@ const { newsletter, author, inspiration } = site;
 
 <section class="wrap promo" aria-label="Sobre este calendario">
   <div class="card origin">
-    <span class="eyebrow">De dónde sale</span>
-    <h2>Una idea prestada, con el código abierto</h2>
-    <p>
-      La idea es de <a href={inspiration.url} target="_blank" rel="noopener noreferrer">{inspiration.title}</a>,
-      el calendario de adviento para product designers de <a href={inspiration.authorUrl} target="_blank" rel="noopener noreferrer">{inspiration.author}</a>.
-      Este lo hemos hecho para apps de la comunidad, y el código es tuyo: clónalo y monta el tuyo.
-    </p>
-    <div class="actions">
-      <a class="btn btn-ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">Monta tu propio calendario ↗</a>
-      <a class="btn btn-primary" href={newsletter.subscribeUrl} target="_blank" rel="noopener">Suscríbete a {newsletter.domain}</a>
+    <div class="origin-text">
+      <span class="eyebrow">De dónde sale</span>
+      <h2>Una idea prestada, con el código abierto</h2>
+      <p>
+        La idea es de <a href={inspiration.url} target="_blank" rel="noopener noreferrer">{inspiration.title}</a>,
+        el calendario de adviento para product designers de <a href={inspiration.authorUrl} target="_blank" rel="noopener noreferrer">{inspiration.author}</a>.
+        Este lo hemos hecho para apps de la comunidad, y el código es tuyo: clónalo y monta el tuyo.
+      </p>
+      <div class="actions">
+        <a class="btn btn-ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">Monta tu propio calendario ↗</a>
+        <button class="btn btn-primary" type="button" data-share-project>
+          <span data-share-label>Comparte este proyecto</span>
+        </button>
+      </div>
+    </div>
+    <!-- Decoración: el calendario ladeado y difuminado, como en la imagen para compartir. -->
+    <div class="origin-art" aria-hidden="true">
+      <div class="mini-doors">
+        {Array.from({ length: 24 }, (_, i) => (
+          <span class:list={['mini-door', { today: i === 16, open: i < 16 }]}>{i + 1}</span>
+        ))}
+      </div>
     </div>
   </div>
 
@@ -33,10 +45,35 @@ const { newsletter, author, inspiration } = site;
     </p>
     <div class="actions">
       <a class="btn btn-lime" href={newsletter.subscribeUrl} target="_blank" rel="noopener">Suscríbete</a>
-      <a class="btn btn-dark-ghost" href={newsletter.url} target="_blank" rel="noopener">Leer {newsletter.domain} ↗</a>
+      <a class="btn btn-light-ghost" href={newsletter.url} target="_blank" rel="noopener">Leer {newsletter.domain} ↗</a>
     </div>
   </div>
 </section>
+
+<script>
+  // "Comparte este proyecto": menú nativo de compartir o, si no hay, copia el enlace del calendario.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-share-project]')) {
+    button.addEventListener('click', async () => {
+      const url = `${location.origin}/`;
+      const label = button.querySelector<HTMLElement>('[data-share-label]')!;
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: 'Adviento Con Criterio',
+            text: '24 apps de la comunidad, una cada día del 1 al 24 de diciembre.',
+            url,
+          });
+        } else {
+          await navigator.clipboard.writeText(url);
+          label.textContent = 'Enlace copiado';
+          setTimeout(() => (label.textContent = 'Comparte este proyecto'), 2000);
+        }
+      } catch {
+        // Cancelado por el usuario o sin permiso para el portapapeles.
+      }
+    });
+  }
+</script>
 
 <footer class="site-footer">
   <div class="wrap foot">
@@ -47,15 +84,10 @@ const { newsletter, author, inspiration } = site;
 
 <style>
   .promo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
     padding-bottom: 88px;
-  }
-  @media (min-width: 900px) {
-    .promo {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
   .card {
     border-radius: 22px;
@@ -67,18 +99,19 @@ const { newsletter, author, inspiration } = site;
   }
   @media (min-width: 640px) {
     .card {
-      padding: 36px;
+      padding: 44px 48px;
     }
   }
   .card h2 {
     margin: 0;
-    font-size: clamp(26px, 3.4vw, 34px);
+    font-size: clamp(28px, 3.8vw, 40px);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.08;
   }
   .card p {
     margin: 0;
+    max-width: 620px;
     font-size: 17px;
     line-height: 1.55;
   }
@@ -86,29 +119,99 @@ const { newsletter, author, inspiration } = site;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: auto;
     padding-top: 8px;
   }
   .origin {
+    position: relative;
+    overflow: hidden;
     background: var(--white);
     border: 1px solid var(--warm-gray);
+  }
+  .origin-text {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
   .origin p {
     color: var(--charcoal);
   }
+  .origin-art {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .origin-text {
+      max-width: 600px;
+    }
+    .origin-art {
+      display: block;
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 48%;
+      pointer-events: none;
+    }
+    /* Velo para que el calendario se funda con el fondo por la izquierda. */
+    .origin-art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--white) 0%, rgba(255, 255, 255, 0.6) 35%, rgba(255, 255, 255, 0) 75%);
+    }
+    .mini-doors {
+      position: absolute;
+      top: -10px;
+      right: -70px;
+      width: 520px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      transform: rotate(-10deg);
+      filter: blur(2px);
+      opacity: 0.6;
+    }
+    .mini-door {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 2px solid var(--warm-gray);
+      background: var(--white);
+      display: flex;
+      align-items: flex-end;
+      padding: 6px 10px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--mid-gray);
+    }
+    .mini-door.open {
+      background: var(--violet-soft);
+      border-color: var(--violet-line);
+      color: var(--ink);
+    }
+    .mini-door.today {
+      background: var(--violet-deep);
+      border-color: var(--violet-deep);
+      color: var(--white);
+    }
+  }
   .news {
-    background: var(--ink);
-    color: var(--off-white);
+    background: var(--violet-deep);
+    color: var(--white);
+  }
+  .news .eyebrow {
+    background: var(--lime);
+    color: var(--ink);
   }
   .news .pitch {
-    color: #e3ded8;
+    color: #ece9ff;
   }
   .news .by {
     font-family: var(--font-mono);
     font-size: 13px;
     letter-spacing: 1px;
     text-transform: uppercase;
-    color: #b5afa8;
+    color: #d6d0ff;
   }
   .news a:not(.btn) {
     color: var(--lime);
@@ -124,13 +227,14 @@ const { newsletter, author, inspiration } = site;
     background: var(--white);
     color: var(--ink);
   }
-  .btn-dark-ghost {
+  .btn-light-ghost {
     background: transparent;
-    color: var(--off-white);
-    border-color: #6e6862;
+    color: var(--white);
+    border-color: rgba(255, 255, 255, 0.55);
   }
-  .btn-dark-ghost:hover {
-    color: var(--lime);
+  .btn-light-ghost:hover {
+    color: var(--ink);
+    background: var(--lime);
     border-color: var(--lime);
   }
   .site-footer {
