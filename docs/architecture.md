@@ -18,6 +18,7 @@
 | Antispam | Cloudflare Turnstile | Gratis, sin fricción, verificación en servidor |
 | Capturas | Subida opcional; si no, Microlink (`api.microlink.io`) al aprobar | Evita pedir una imagen obligatoria y no revela nada antes de tiempo |
 | Despliegue | Vercel (`@astrojs/vercel`) + subdominio `adviento.concriterio.blog` | Despliegue directo desde GitHub, Vercel Cron para el aviso diario |
+| Analítica | Vercel Web Analytics (`@vercel/analytics`) | Sin cookies, así que no necesita banner de consentimiento; se activa en el panel de Vercel |
 | Tests | Vitest (lógica) + Playwright (flujos en localhost) | Las reglas de fecha y asignación son lógica pura y se prueban sin navegador |
 
 ---
@@ -115,6 +116,9 @@ tests/                           → unit/ (Vitest) y e2e/ (Playwright)
   6 s de tiempo máximo, 512 KB y solo `text/html`. Queda un resquicio teórico de *DNS rebinding*
   entre la comprobación y la petición; aceptable aquí porque solo se devuelven dos textos.
 - **Vercel Cron:** `vercel.json` llama a `/api/cron/notify` a diario con `CRON_SECRET`.
+- **Vercel Web Analytics:** `<Analytics />` en `Layout.astro`. En producción carga
+  `/_vercel/insights/script.js` (mismo dominio) y cuenta visitas sin cookies. Solo mide si está
+  activado en el panel del proyecto; en local o en otro hosting no envía nada útil y se puede quitar.
 
 Variables (todas opcionales; sin `SUPABASE_URL` el proyecto arranca en modo plantilla):
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_EMAIL`,

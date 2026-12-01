@@ -13,7 +13,7 @@ export const site = {
   author: {
     name: 'Pol Marzà',
     /** Déjalo vacío si no quieres mostrarlo. */
-    linkedin: '',
+    linkedin: 'https://www.linkedin.com/in/polmarza/',
   },
   /** Crédito a la idea original. */
   inspiration: {
