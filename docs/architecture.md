@@ -97,7 +97,11 @@ tests/                           → unit/ (Vitest) y e2e/ (Playwright)
 
 - **Supabase:** tabla `submissions` y bucket `uploads`. Solo desde rutas de servidor.
 - **Resend:** `POST /emails` desde `lib/mail.ts`. Remitente en un dominio verificado de concriterio.blog.
-- **Turnstile:** widget en el formulario; `siteverify` en `api/submit.ts` antes de guardar nada.
+- **Turnstile:** widget con render explícito y acción `submit` en `/comparte`; `siteverify` en
+  `api/submit.ts` antes de guardar nada. Exige `success`, la acción `submit` y un `hostname` de
+  `TURNSTILE_HOSTNAMES` (producción: `adviento.concriterio.blog`, nunca `localhost`). Falla cerrado
+  si está configurado a medias, sin dominios o si siteverify no responde. Tras cada envío se
+  reinicia el widget por su ID, porque cada token vale una sola vez.
 - **Imagen de la app:** el formulario usa la `og:image` de la web (detectada al comprobar el
   enlace) o una subida por el creador, recortada en el navegador a 16:9 (1600×900, JPEG). Al
   aprobar, el servidor copia la imagen al bucket `uploads` para no depender de la web original;

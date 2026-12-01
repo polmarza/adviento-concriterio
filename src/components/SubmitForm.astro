@@ -1,4 +1,5 @@
 ---
+import { TURNSTILE_ACTION } from '../lib/turnstile';
 import { CATEGORIES, LIMITS } from '../lib/validate';
 
 interface Props {
@@ -129,7 +130,7 @@ const { turnstileSiteKey } = Astro.props;
       </label>
     </div>
 
-    {turnstileSiteKey && <div class="field"><div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-language="es"></div></div>}
+    {turnstileSiteKey && <div class="field"><div id="turnstile-widget" data-sitekey={turnstileSiteKey} data-action={TURNSTILE_ACTION}></div></div>}
 
     <p class="form-error" data-error-for="form" role="alert" hidden></p>
     <button class="btn btn-primary" type="submit">Enviar propuesta</button>
@@ -153,7 +154,7 @@ const { turnstileSiteKey } = Astro.props;
   </aside>
 </div>
 
-{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
 
 <style>
   .submit-grid {

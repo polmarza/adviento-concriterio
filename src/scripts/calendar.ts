@@ -191,7 +191,12 @@ if (initial) {
   else if (door) closedDoor(door);
 }
 
-// ─── Formulario "Propón tu app" ────────────────────────────────────────────
+// ─── Formulario "Comparte tu app" ──────────────────────────────────────────
+interface TurnstileApi {
+  render: (el: HTMLElement, options: { sitekey: string; action: string; language?: string }) => string;
+  reset: (id: string) => void;
+}
+const turnstileApi = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
 const form = document.getElementById('submit-form') as HTMLFormElement | null;
 
 function clearErrors() {
@@ -416,6 +421,24 @@ if (form) {
     }
   });
 
+  // ─── Turnstile (render explícito para poder reiniciarlo por su ID) ─────────
+  const turnstileBox = form.querySelector<HTMLElement>('#turnstile-widget');
+  let turnstileWidgetId: string | null = null;
+  const renderTurnstile = (attempt = 0) => {
+    if (!turnstileBox) return;
+    const api = turnstileApi();
+    if (!api) {
+      if (attempt < 100) setTimeout(() => renderTurnstile(attempt + 1), 150);
+      return;
+    }
+    turnstileWidgetId = api.render(turnstileBox, {
+      sitekey: turnstileBox.dataset.sitekey!,
+      action: turnstileBox.dataset.action!,
+      language: 'es',
+    });
+  };
+  renderTurnstile();
+
   checkButton?.addEventListener('click', () => void checkUrl());
   urlInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
@@ -461,8 +484,8 @@ if (form) {
     } finally {
       button.disabled = false;
       button.textContent = 'Enviar propuesta';
-      // Turnstile: un token solo vale una vez.
-      (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
+      // Turnstile: un token solo vale una vez; se reinicia este widget para reintentar.
+      if (turnstileWidgetId !== null) turnstileApi()?.reset(turnstileWidgetId);
     }
   });
 }

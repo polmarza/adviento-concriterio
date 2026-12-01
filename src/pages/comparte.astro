@@ -1,0 +1,77 @@
+---
+// Formulario "Comparte tu app" en su propia página (M-05, S-05).
+import Layout from '../components/Layout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SubmitForm from '../components/SubmitForm.astro';
+import { getConfig } from '../lib/config';
+
+const config = getConfig();
+if (!config.canSubmit) return Astro.redirect('/', 302);
+---
+
+<Layout
+  title="Comparte tu app · Adviento Con Criterio"
+  description="Propón tu app para el calendario de adviento de Con Criterio: 24 apps hechas por la comunidad, una por día de diciembre."
+>
+  <header class="wrap top">
+    <a class="back mono" href="/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+      Volver al calendario
+    </a>
+    <span class="eyebrow">Puertas libres</span>
+    <h1>Comparte tu app</h1>
+    <p>Pega el enlace, revisa lo que rellenamos y dinos quién la ha hecho. Si encaja, la publicamos en la siguiente puerta libre y te avisamos el día que se abra.</p>
+  </header>
+
+  <main class="wrap form-wrap">
+    <SubmitForm turnstileSiteKey={config.turnstileSiteKey} />
+  </main>
+
+  <SiteFooter repoUrl={config.repoUrl} />
+</Layout>
+
+<script>
+  import '../scripts/calendar';
+</script>
+
+<style>
+  .top {
+    padding-top: 40px;
+    padding-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 1040px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+  .back:hover {
+    color: var(--violet-deep);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(40px, 7vw, 72px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .top p {
+    margin: 0;
+    max-width: 640px;
+    font-size: 19px;
+    color: var(--charcoal);
+  }
+  .form-wrap {
+    padding-bottom: 64px;
+  }
+</style>

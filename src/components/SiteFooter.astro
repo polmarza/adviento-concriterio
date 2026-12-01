@@ -1,0 +1,164 @@
+---
+// Pie común: crédito a la idea original, el repo y la newsletter (canal de captación).
+import { site } from '../site.config';
+
+interface Props {
+  repoUrl: string;
+}
+const { repoUrl } = Astro.props;
+const { newsletter, author, inspiration } = site;
+---
+
+<section class="wrap promo" aria-label="Sobre este calendario">
+  <div class="card origin">
+    <span class="eyebrow">De dónde sale</span>
+    <h2>Una idea prestada, con el código abierto</h2>
+    <p>
+      La idea es de <a href={inspiration.url} target="_blank" rel="noopener noreferrer">{inspiration.title}</a>,
+      el calendario de adviento para product designers de <a href={inspiration.authorUrl} target="_blank" rel="noopener noreferrer">{inspiration.author}</a>.
+      Este lo hemos hecho para apps de la comunidad, y el código es tuyo: clónalo y monta el tuyo.
+    </p>
+    <div class="actions">
+      <a class="btn btn-ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">Monta tu propio calendario ↗</a>
+      <a class="btn btn-primary" href={newsletter.subscribeUrl} target="_blank" rel="noopener">Suscríbete a {newsletter.domain}</a>
+    </div>
+  </div>
+
+  <div class="card news">
+    <span class="eyebrow">La newsletter</span>
+    <h2>{newsletter.name}</h2>
+    <p class="pitch">{newsletter.pitch}</p>
+    <p class="by">
+      La escribe {author.linkedin ? <a href={author.linkedin} target="_blank" rel="noopener noreferrer">{author.name}</a> : author.name}.
+    </p>
+    <div class="actions">
+      <a class="btn btn-lime" href={newsletter.subscribeUrl} target="_blank" rel="noopener">Suscríbete</a>
+      <a class="btn btn-dark-ghost" href={newsletter.url} target="_blank" rel="noopener">Leer {newsletter.domain} ↗</a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <a class="brand" href={newsletter.url}>con<strong>criterio</strong>.blog</a>
+    <span>Adviento 2026 · 24 apps de la comunidad</span>
+  </div>
+</footer>
+
+<style>
+  .promo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-bottom: 64px;
+  }
+  @media (min-width: 900px) {
+    .promo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .card {
+    border-radius: 22px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  @media (min-width: 640px) {
+    .card {
+      padding: 36px;
+    }
+  }
+  .card h2 {
+    margin: 0;
+    font-size: clamp(26px, 3.4vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+  .card p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .origin {
+    background: var(--white);
+    border: 1px solid var(--warm-gray);
+  }
+  .origin p {
+    color: var(--charcoal);
+  }
+  .news {
+    background: var(--ink);
+    color: var(--off-white);
+  }
+  .news .pitch {
+    color: #e3ded8;
+  }
+  .news .by {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #b5afa8;
+  }
+  .news a:not(.btn) {
+    color: var(--lime);
+  }
+  .news :focus-visible {
+    outline-color: var(--lime);
+  }
+  .btn-lime {
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .btn-lime:hover {
+    background: var(--white);
+    color: var(--ink);
+  }
+  .btn-dark-ghost {
+    background: transparent;
+    color: var(--off-white);
+    border-color: #6e6862;
+  }
+  .btn-dark-ghost:hover {
+    color: var(--lime);
+    border-color: var(--lime);
+  }
+  .site-footer {
+    background: var(--ink);
+    color: #b5afa8;
+    padding: 28px 0;
+    border-top: 1px solid #2d2a26;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .brand {
+    font-size: 22px;
+    color: var(--off-white);
+    text-decoration: none;
+  }
+  .brand:hover {
+    color: var(--lime);
+  }
+  .brand strong {
+    font-weight: 800;
+  }
+  .site-footer :focus-visible {
+    outline-color: var(--lime);
+  }
+</style>

@@ -94,8 +94,15 @@ Al abrir, la hoja gira sobre su bisagra izquierda (`rotateY`) antes de mostrar l
 **Formulario** "Propón tu app": tarjeta blanca, campos con etiqueta encima, error en coral bajo el
 campo, casilla de consentimiento, Turnstile y botón violeta. Confirmación en `--lime-soft`.
 
-**Footer** oscuro (`--ink`): llamada "¿Has hecho una app? Propónla", enlace al repositorio ("Monta tu
-propio calendario") y la marca «con**criterio**.blog».
+**Bajo el calendario**, tres bloques:
+- *Comparte tu app* (violeta suave): titular, una frase y botón a `/comparte`.
+- *De dónde sale* (tarjeta blanca): crédito a Product Design Advent de Marta Cano, botones "Monta tu
+  propio calendario" (repo) y "Suscríbete a concriterio.blog".
+- *La newsletter* (oscura, `--ink`): qué es Con Criterio, quién la escribe y botones "Suscríbete"
+  (lima) y "Leer concriterio.blog". Textos y enlaces en `src/site.config.ts`.
+- Pie fino con la marca «con**criterio**.blog».
+
+**Página `/comparte`**: "Volver al calendario", titular "Comparte tu app" y el formulario.
 
 ---
 

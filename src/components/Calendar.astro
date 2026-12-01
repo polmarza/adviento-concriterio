@@ -3,18 +3,17 @@
 // el contenido de una puerta llega por /api/days/N al abrirla (M-01, M-02).
 import { DOORS, daysUntil, doorState, pad } from '../lib/calendar';
 import DayDialog from './DayDialog.astro';
-import SubmitForm from './SubmitForm.astro';
+import SiteFooter from './SiteFooter.astro';
 
 interface Props {
   current: number;
   preview: boolean;
   canSubmit: boolean;
   repoUrl: string;
-  turnstileSiteKey?: string;
   initialDay?: number;
 }
 
-const { current, preview, canSubmit, repoUrl, turnstileSiteKey, initialDay } = Astro.props;
+const { current, preview, canSubmit, repoUrl, initialDay } = Astro.props;
 
 const doors = Array.from({ length: DOORS }, (_, i) => {
   const n = i + 1;
@@ -56,7 +55,7 @@ const intro =
   <div class="progress-row">
     <span class="mono counter" aria-label={`${opened} de ${DOORS} puertas abiertas`}>{counter}</span>
     <div class="bar" aria-hidden="true"><div style={`width:${progress}`}></div></div>
-    {canSubmit && <a class="mono propose" href="#propon">Comparte tu app</a>}
+    {canSubmit && <a class="mono propose" href="/comparte">Comparte tu app</a>}
   </div>
   <p class="message" id="door-message" aria-live="polite" data-default={intro}>{intro}</p>
 </header>
@@ -93,30 +92,22 @@ const intro =
 </main>
 
 {canSubmit && (
-  <section class="propose-section" id="propon" aria-labelledby="propon-title">
-    <div class="wrap">
-      <div class="propose-head">
+  <section class="wrap share" aria-labelledby="share-title">
+    <div class="share-card">
+      <div class="share-text">
         <span class="eyebrow">Puertas libres</span>
-        <h2 id="propon-title">Comparte tu app</h2>
-        <p>Pega el enlace, revisa lo que rellenamos y dinos quién la ha hecho. Si encaja, la publicamos en la siguiente puerta libre y te avisamos el día que se abra.</p>
+        <h2 id="share-title">Comparte tu app</h2>
+        <p>¿Has construido algo? Pega el enlace, revisa lo que rellenamos y, si encaja, ocupará la siguiente puerta libre.</p>
       </div>
-      <SubmitForm turnstileSiteKey={turnstileSiteKey} />
+      <a class="btn btn-primary share-btn" href="/comparte">
+        Comparte tu app
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
     </div>
   </section>
 )}
 
-<footer class="site-footer">
-  <div class="wrap foot">
-    <div class="foot-brand">
-      <a class="brand" href="https://concriterio.blog">con<strong>criterio</strong>.blog</a>
-      <span>Idea inspirada en un calendario de adviento para product designers que circuló por LinkedIn.</span>
-    </div>
-    <div class="foot-links">
-      <a class="mono pill-lime" href={repoUrl} target="_blank" rel="noopener noreferrer">Monta tu propio calendario ↗</a>
-      {canSubmit && <a class="mono pill-line" href="#propon">Comparte tu app</a>}
-    </div>
-  </div>
-</footer>
+<SiteFooter repoUrl={repoUrl} />
 
 <DayDialog />
 
@@ -406,95 +397,48 @@ const intro =
   main {
     padding-bottom: 72px;
   }
-  .propose-section {
-    background: var(--violet-soft);
-    padding: 64px 0;
-    scroll-margin-top: 16px;
+  .share {
+    padding-bottom: 16px;
   }
-  .propose-head {
+  .share-card {
+    background: var(--violet-soft);
+    border: 1px solid var(--violet-line);
+    border-radius: 22px;
+    padding: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  @media (min-width: 640px) {
+    .share-card {
+      padding: 36px 40px;
+    }
+  }
+  .share-text {
+    flex: 1 1 420px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
-    max-width: 640px;
-    margin-bottom: 32px;
+    gap: 12px;
   }
-  .propose-head h2 {
+  .share-text h2 {
     margin: 0;
-    font-size: clamp(32px, 5vw, 48px);
+    font-size: clamp(30px, 4.5vw, 44px);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.05;
   }
-  .propose-head p {
+  .share-text p {
     margin: 0;
     font-size: 18px;
     color: var(--charcoal);
+    max-width: 560px;
   }
-  .site-footer {
-    background: var(--ink);
-    color: var(--off-white);
-    padding: 48px 0;
-  }
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 24px;
-  }
-  .foot-brand {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: 480px;
-  }
-  .brand {
-    font-size: 26px;
-    color: var(--off-white);
-    text-decoration: none;
-  }
-  .brand:hover {
-    color: var(--lime);
-  }
-  .brand strong {
-    font-weight: 800;
-  }
-  .foot-brand span {
-    font-size: 15px;
-    color: #b5afa8;
-  }
-  .foot-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .pill-lime,
-  .pill-line {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-decoration: none;
-    padding: 12px 18px;
-    border-radius: 100px;
-  }
-  .pill-lime {
-    color: var(--ink);
-    background: var(--lime);
-  }
-  .pill-lime:hover {
-    color: var(--ink);
-    background: var(--white);
-  }
-  .pill-line {
-    color: var(--off-white);
-    border: 1px solid #6e6862;
-  }
-  .pill-line:hover {
-    color: var(--lime);
-    border-color: var(--lime);
-  }
-  .site-footer :focus-visible {
-    outline-color: var(--lime);
+  .share-btn {
+    min-height: 56px;
+    font-size: 18px;
+    padding: 0 30px;
   }
 </style>

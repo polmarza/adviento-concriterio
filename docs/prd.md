@@ -57,7 +57,7 @@ calendario. Se publica en un subdominio de Con Criterio (p. ej. `adviento.concri
   categoría y un "pruébala haciendo…" opcional. Se cierra con el botón, con Esc o clic fuera.
 - **[M-04] Puerta de respaldo** — Dado un día abierto sin app aprobada asignada, cuando se abre su
   puerta, entonces se muestra la app de respaldo configurada (nunca una ficha vacía).
-- **[M-05] Formulario de propuesta** — Dado un visitante, cuando envía el formulario con los campos
+- **[M-05] Formulario de propuesta** (página `/comparte`, enlazada desde un banner bajo el calendario) — Dado un visitante, cuando envía el formulario con los campos
   obligatorios y el consentimiento marcado, entonces ve una confirmación y la propuesta queda como
   `pendiente`.
   *Negativo:* sin consentimiento, sin URL válida o sin pasar la protección antispam, no se guarda nada
@@ -86,6 +86,11 @@ calendario. Se publica en un subdominio de Con Criterio (p. ej. `adviento.concri
   web y se pueden editar.
   *Negativo:* si la web no responde, no es HTML o apunta a una dirección interna, se avisa de que hay
   que rellenarlos a mano y no se sobrescribe nada que el creador haya escrito.
+
+- **[S-06] Captación para la newsletter** — Dado cualquier visitante, cuando llega al final de la
+  portada o de `/comparte`, entonces ve un banner de Con Criterio con el botón "Suscríbete" a
+  `concriterio.blog/subscribe` (con UTM `adviento`) y un crédito a la idea original con el enlace
+  al repo.
 
 ### COULD
 - **[C-01] Progreso del visitante** — puertas ya vistas marcadas en su navegador.

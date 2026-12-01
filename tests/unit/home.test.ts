@@ -28,4 +28,14 @@ describe('portada', () => {
     });
     expect(html).not.toContain('id="submit-form"');
   });
+
+  it('con propuestas activas, la portada enlaza a /comparte y no lleva el formulario', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Calendar, {
+      props: { current: 7, preview: false, canSubmit: true, repoUrl: 'https://github.com/x/y' },
+    });
+    expect(html).toContain('href="/comparte"');
+    expect(html).not.toContain('id="submit-form"');
+    expect(html).toContain('concriterio.blog/subscribe');
+  });
 });

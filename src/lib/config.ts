@@ -31,6 +31,13 @@ export function getConfig() {
     cronSecret: env('CRON_SECRET'),
     turnstileSiteKey: env('PUBLIC_TURNSTILE_SITE_KEY'),
     turnstileSecret: env('TURNSTILE_SECRET_KEY'),
+    /** Dominios del front aceptados en siteverify. En producción, nunca localhost. */
+    turnstileHostnames: new Set(
+      (env('TURNSTILE_HOSTNAMES') ?? '')
+        .split(',')
+        .map((h) => h.trim())
+        .filter(Boolean),
+    ),
     hasDb,
     /** El formulario solo se muestra si hay dónde guardar y cómo avisar. */
     canSubmit: hasDb && Boolean(resendKey && adminEmail && reviewSecret),
