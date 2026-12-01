@@ -37,15 +37,20 @@ const { newsletter, author, inspiration } = site;
   </div>
 
   <div class="card news">
-    <span class="eyebrow">La newsletter</span>
-    <h2>{newsletter.name}</h2>
-    <p class="pitch">{newsletter.pitch}</p>
-    <p class="by">
-      La escribe {author.linkedin ? <a href={author.linkedin} target="_blank" rel="noopener noreferrer">{author.name}</a> : author.name}.
-    </p>
-    <div class="actions">
-      <a class="btn btn-lime" href={newsletter.subscribeUrl} target="_blank" rel="noopener">Suscríbete</a>
-      <a class="btn btn-light-ghost" href={newsletter.url} target="_blank" rel="noopener">Leer {newsletter.domain} ↗</a>
+    {author.photo && (
+      <img class="news-photo" src={author.photo} alt={author.name} width="480" height="480" loading="lazy" decoding="async" />
+    )}
+    <div class="news-text">
+      <span class="eyebrow">La newsletter</span>
+      <h2>{newsletter.name}</h2>
+      <p class="pitch">{newsletter.pitch}</p>
+      <p class="by">
+        La escribe {author.linkedin ? <a href={author.linkedin} target="_blank" rel="noopener noreferrer">{author.name}</a> : author.name}.
+      </p>
+      <div class="actions">
+        <a class="btn btn-ink" href={newsletter.subscribeUrl} target="_blank" rel="noopener">Suscríbete</a>
+        <a class="btn btn-ghost" href={newsletter.url} target="_blank" rel="noopener">Leer {newsletter.domain} ↗</a>
+      </div>
     </div>
   </div>
 </section>
@@ -196,46 +201,54 @@ const { newsletter, author, inspiration } = site;
     }
   }
   .news {
-    background: var(--violet-deep);
-    color: var(--white);
+    background: var(--off-white);
+    border: 1px solid var(--warm-gray);
   }
-  .news .eyebrow {
-    background: var(--lime);
-    color: var(--ink);
+  .news-photo {
+    width: 128px;
+    height: 128px;
+    border-radius: 20px;
+    object-fit: cover;
+  }
+  .news-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  @media (min-width: 760px) {
+    .news {
+      flex-direction: row;
+      align-items: center;
+      gap: 44px;
+    }
+    .news-photo {
+      flex: none;
+      width: 240px;
+      height: 240px;
+      border-radius: 22px;
+    }
   }
   .news .pitch {
-    color: #ece9ff;
+    color: var(--charcoal);
   }
   .news .by {
     font-family: var(--font-mono);
     font-size: 13px;
     letter-spacing: 1px;
     text-transform: uppercase;
-    color: #d6d0ff;
+    color: var(--text-muted);
   }
   .news a:not(.btn) {
-    color: var(--lime);
+    color: var(--violet-deep);
   }
-  .news :focus-visible {
-    outline-color: var(--lime);
-  }
-  .btn-lime {
-    background: var(--lime);
-    color: var(--ink);
-  }
-  .btn-lime:hover {
-    background: var(--white);
-    color: var(--ink);
-  }
-  .btn-light-ghost {
-    background: transparent;
+  .btn-ink {
+    background: var(--ink);
     color: var(--white);
-    border-color: rgba(255, 255, 255, 0.55);
   }
-  .btn-light-ghost:hover {
-    color: var(--ink);
-    background: var(--lime);
-    border-color: var(--lime);
+  .btn-ink:hover {
+    background: var(--charcoal);
+    color: var(--white);
   }
   .site-footer {
     background: var(--ink);

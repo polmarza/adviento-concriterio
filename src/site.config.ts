@@ -14,6 +14,8 @@ export const site = {
     name: 'Pol Marzà',
     /** Déjalo vacío si no quieres mostrarlo. */
     linkedin: 'https://www.linkedin.com/in/polmarza/',
+    /** Foto del bloque de la newsletter (en public/). Déjala vacía para no mostrarla. */
+    photo: '/img/pol-marza.jpg',
   },
   /** Crédito a la idea original. */
   inspiration: {

@@ -100,9 +100,9 @@ campo, casilla de consentimiento, Turnstile y botón violeta. Confirmación en `
 - *De dónde sale* (tarjeta blanca): crédito a Product Design Advent de Marta Cano y botones "Monta
   tu propio calendario" (repo) y "Comparte este proyecto" (menú nativo de compartir o copiar el
   enlace). A la derecha, desde 900 px, el calendario ladeado y difuminado de la imagen OG.
-- *La newsletter* (fondo `--violet-deep`): qué es Con Criterio, quién la escribe y botones
-  "Suscríbete" (lima) y "Leer concriterio.blog" (contorno blanco). Textos y enlaces en
-  `src/site.config.ts`.
+- *La newsletter* (fondo `--off-white` con borde `--warm-gray`): foto del autor a la izquierda
+  (encima en móvil), qué es Con Criterio, quién la escribe y botones "Suscríbete" (negro) y "Leer
+  concriterio.blog" (contorno). Textos, enlaces y foto en `src/site.config.ts`.
 - Pie fino con la marca «con**criterio**.blog».
 
 **Página `/comparte`**: "Volver al calendario", titular "Comparte tu app" y el formulario.
