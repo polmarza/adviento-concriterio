@@ -24,8 +24,17 @@ async function send(config: Config, to: string, subject: string, html: string): 
   if (!res.ok) throw new Error(`Resend respondió ${res.status}: ${await res.text()}`);
 }
 
-const wrap = (inner: string) => `<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#E8E4DF;font-family:Helvetica,Arial,sans-serif;color:#1A1815">
-<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;padding:28px">${inner}
+// En móvil (Gmail, Apple Mail…) se quitan el marco gris y los márgenes para aprovechar el ancho.
+// Las reglas van en <head> con !important porque tienen que ganar a los estilos en línea.
+const mobileCss = `@media only screen and (max-width:600px){
+.em-body{padding:0!important;background:#FFFFFF!important}
+.em-card{border-radius:0!important;padding:24px 20px!important}
+.em-box{border-radius:0!important;margin-left:-20px!important;margin-right:-20px!important;padding:22px 20px!important}
+}`;
+
+const wrap = (inner: string) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${mobileCss}</style></head>
+<body class="em-body" style="margin:0;padding:24px;background:#E8E4DF;font-family:Helvetica,Arial,sans-serif;color:#1A1815">
+<div class="em-card" style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;padding:28px">${inner}
 <p style="margin:28px 0 0;font-size:13px;color:#6E6862">con<strong>criterio</strong>.blog · Adviento 2026</p></div></body></html>`;
 
 const button = (href: string, label: string, primary: boolean) =>
@@ -83,7 +92,7 @@ ${p(`Hola ${e(s.authorName)}: desde hoy tu app está en el calendario de advient
 <p style="margin:0 0 8px">${button(url, 'Ver la ficha', true)}</p>
 <p style="margin:0 0 28px;font-size:14px;color:#6E6862">${e(url)}</p>
 
-<div style="background:#F3F0FF;border-radius:14px;padding:22px">
+<div class="em-box" style="background:#F3F0FF;border-radius:14px;padding:22px">
   <p style="margin:0 0 10px;font-size:20px;font-weight:800;line-height:1.2">Cómo hacer que la vea más gente</p>
   ${p('El calendario es un proyecto de la comunidad: no hay presupuesto ni anuncios detrás, y las visitas llegan de lo que compartimos entre todos.')}
   ${p(`Por eso te animamos a publicar hoy en LinkedIn sobre el calendario: cuenta que es una iniciativa de ${authorLink} en la que, del 1 al 24 de diciembre, se comparten 24 apps de la comunidad, y que hoy le toca a la tuya. Enlaza tu ficha para que quien entre la vea directamente.`)}

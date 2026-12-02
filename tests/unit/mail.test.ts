@@ -53,4 +53,11 @@ describe('dayOpenEmail', () => {
     expect(html).toContain('src="https://adviento.example/email/compartir-ficha.png"');
     expect(html).toContain('Compartir este día');
   });
+
+  it('en móvil quita el marco y los márgenes del correo', () => {
+    expect(html).toContain('@media only screen and (max-width:600px)');
+    expect(html).toContain('class="em-body"');
+    expect(html).toContain('class="em-card"');
+    expect(html).toContain('class="em-box"');
+  });
 });
